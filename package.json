@@ -1,0 +1,31 @@
+{
+  "name": "highlightjs-visualforce",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Highlight.js language definition for Salesforce Visualforce pages and components",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dschach/highlightjs-visualforce.git"
+  },
+  "homepage": "https://github.com/dschach/highlightjs-visualforce#readme",
+  "bugs": {
+    "url": "https://github.com/dschach/highlightjs-visualforce/issues"
+  },
+  "author": "David Schach (https://github.com/dschach)",
+  "license": "MIT",
+  "scripts": {
+    "precommit": "lint-staged",
+    "prepare": "husky",
+    "prettier": "prettier --write .",
+    "prettier:verify": "prettier --check ."
+  },
+  "devDependencies": {
+    "@x2od/prettier-config": "^0.7.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "prettier": "^3.10.3"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
+  }
+}
