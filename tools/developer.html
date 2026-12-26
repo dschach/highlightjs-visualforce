@@ -398,10 +398,16 @@
 			const codeBlock = editor.querySelector("pre code");
 			const markup = editor.querySelector("pre output");
 
+			// Debug mode makes Highlight.js throw grammar errors instead of hiding them. It must be on
+			// before the grammar is registered, because Highlight.js runs the grammar function then.
+			hljs.debugMode();
+
 			// Load the grammar before anything else. The source file needs no build. The dist file is the
 			// self-registering IIFE, so it needs a global hljs, the same as on a real web page.
 			const grammar = new URLSearchParams(location.search).get("grammar") || localStorage.getItem(KEYS.grammar) || "src";
 			grammarSelect.value = grammar === "dist" ? "dist" : "src";
+			// update() shows this error again each time, because the page cannot work without the grammar.
+			let loadError = "";
 			try {
 				if (grammarSelect.value === "dist") {
 					window.hljs = hljs;
@@ -417,11 +423,9 @@
 					hljs.registerLanguage("visualforce", visualforce);
 				}
 			} catch (error) {
-				errorBox.textContent = String(error.stack || error);
+				loadError = `The grammar did not load. ${error.stack || error}`;
+				errorBox.textContent = loadError;
 			}
-
-			// Debug mode makes Highlight.js throw grammar errors instead of hiding them.
-			hljs.debugMode();
 
 			for (const name of hljs.listLanguages().sort()) {
 				languageSelect.append(new Option(name, name));
@@ -476,7 +480,7 @@
 			function update() {
 				const language = languageSelect.value;
 				const code = source.value;
-				errorBox.textContent = "";
+				errorBox.textContent = loadError;
 				let result;
 				const start = performance.now();
 				try {
