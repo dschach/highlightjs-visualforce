@@ -14,9 +14,16 @@ hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('visualforce', visualforce);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const expects = globSync(path.join(here, 'markup/visualforce/*.expect.txt'));
+// The folder is not part of the pattern, because a folder name can hold special characters
+// such as `[1]`, and Windows paths have backslashes.
+const expects = globSync('*.expect.txt', { cwd: path.join(here, 'markup/visualforce'), absolute: true }).sort();
 
 describe('visualforce', () => {
+	// With no files, the loop below makes no tests, and the run passes.
+	it('should find the markup test files', () => {
+		expects.should.not.be.empty();
+	});
+
 	expects.forEach((filename) => {
 		const name = path.basename(filename, '.expect.txt');
 		const skipped = name.endsWith('.skip');

@@ -1,0 +1,14 @@
+<apex:page>
+  <script src="{!IF(count > 1, 'a.js', 'b.js')}" />
+  <p>After a script with no code and a > in an attribute</p>
+  <script>
+    const a = 1;
+  </script >
+  <p>A closing tag with a space</p >
+  <a href="/{!account.Id}">A closing tag with a line break</a
+  >
+  <p>&frac12; &sup2; &nbsp;</p>
+  <p title="{!IF(isLate, &quot;a@b.com -> c&quot;, &quot;&quot;)}" class='{!IF(isLate, &#39;late&#39;, &apos;&apos;)}'>Strings with entities</p>
+  <![CDATA[ Hello {!$User.FirstName} ]]>
+  <p title="{!IF(isLate, \"x\", 'y')}">Escaped quotes</p>
+</apex:page>

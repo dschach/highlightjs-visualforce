@@ -29,6 +29,14 @@ function visualforce (hljs) {
 		match: /&[a-z]+;|&#[0-9]+;|&#x[a-f0-9]+;/
 	};
 
+	// `&frac12;`. The xml grammar does not match these, so they must not add relevance: if they
+	// do, HTML is detected as Visualforce.
+	const ENTITY_WITH_DIGITS = {
+		scope: 'symbol',
+		match: /&[a-z]+[0-9][a-z0-9]*;/,
+		relevance: 0
+	};
+
 	// https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-variables-global.html
 	// `$RemoteAction` is not in that list, but the JavaScript remoting pages of the guide use it.
 	const GLOBAL_VARIABLES = [
@@ -58,6 +66,27 @@ function visualforce (hljs) {
 		'UserRole'
 	];
 
+	// https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-compref.html
+	// Only Visualforce has tags with these namespaces, such as `<apex:page>`.
+	const NAMESPACES = ['apex', 'chatter', 'chatteranswers', 'ideas', 'knowledge', 'liveAgent', 'messaging'];
+
+	// Other XML can have the namespaces of these standard components, and Aura has
+	// `<wave:waveDashboard>`. So this list has the complete names.
+	const COMPONENTS = [
+		'analytics:reportChart',
+		'flow:interview',
+		'site:googleAnalyticsTracking',
+		'site:previewAsAdmin',
+		'social:profileViewer',
+		'support:caseArticles',
+		'support:caseFeed',
+		'support:caseUnifiedFiles',
+		'support:clickToDial',
+		'support:portalPublisher',
+		'topics:widget',
+		'wave:dashboard'
+	];
+
 	/* ----------------------------------------------------------- EXPRESSIONS */
 
 	// Plan B is active: each part inside `{! }` has its own scope.
@@ -67,6 +96,20 @@ function visualforce (hljs) {
 	const EXPRESSION_STRING = {
 		scope: 'string',
 		match: /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/,
+		relevance: 0
+	};
+
+	// `&quot;Late&quot;`, `&#39;Late&#39;`: a string in an attribute value can use entities.
+	const ENTITY_STRING = {
+		scope: 'string',
+		match: regex.either(/&quot;(?:\\.|(?!&quot;)[^"\\\n])*&quot;/, /&(?:#39|apos);(?:\\.|(?!&(?:#39|apos);)[^'\\\n])*&(?:#39|apos);/),
+		relevance: 0
+	};
+
+	// `\'` outside a string, which occurs only after a string that has no end. Without this
+	// rule, each `\'` starts a new search for the end, and a long text takes many seconds.
+	const ESCAPED_QUOTE = {
+		match: /\\['"&\\]/,
 		relevance: 0
 	};
 
@@ -139,9 +182,13 @@ function visualforce (hljs) {
 		// beginScope: 'template-variable',
 		// endScope: 'template-variable',
 		contains: [
+			ESCAPED_QUOTE,
 			EXPRESSION_STRING,
+			// ENTITY_STRING must be before ENTITY, because it starts with an entity.
+			ENTITY_STRING,
 			// ENTITY and NUMBER must be before OPERATOR, because they can start with `&` or `-`.
 			ENTITY,
+			ENTITY_WITH_DIGITS,
 			// GLOBAL_VARIABLE must be first, because the other rule also matches its names.
 			GLOBAL_VARIABLE,
 			OTHER_GLOBAL_VARIABLE,
@@ -157,15 +204,18 @@ function visualforce (hljs) {
 
 	/* ---------------------------------------------------------- DECLARATIONS */
 
-	// The relevance is the same as in the xml grammar of Highlight.js 11.13. Without it, a
-	// page with comments is detected as xml. Later versions of xml.js use the default of 1:
-	// when they are released, remove the value here.
-	const COMMENT = hljs.COMMENT(/<!--/, /--!?>/, { relevance: 10 });
+	// A comment must have the same relevance as in the xml grammar. If it is lower, a page with
+	// comments is detected as xml. If it is higher, HTML with comments is detected as
+	// Visualforce. The value is 10 in Highlight.js 11.13 and 1 in later versions, so read it
+	// from the xml grammar. That grammar must be registered before this one.
+	const XML_COMMENT = hljs.getLanguage('xml')?.contains?.find((mode) => String(mode.begin) === '/<!--/');
+	const COMMENT = hljs.COMMENT(/<!--/, /--!?>/, { relevance: XML_COMMENT?.relevance ?? 1 });
 
 	const CDATA = {
 		begin: /<!\[CDATA\[/,
 		end: /\]\]>/,
-		relevance: 10
+		relevance: 10,
+		contains: [EXPRESSION]
 	};
 
 	const DECLARATION_KEYWORD = {
@@ -232,7 +282,11 @@ function visualforce (hljs) {
 	const ATTRIBUTE_STRING = {
 		scope: 'string',
 		endsParent: true,
-		variants: [{ begin: /"/, end: /"/, contains: [EXPRESSION, ENTITY] }, { begin: /'/, end: /'/, contains: [EXPRESSION, ENTITY] }, { begin: /[^\s"'=<>`]+/ }]
+		variants: [
+			{ begin: /"/, end: /"/, contains: [EXPRESSION, ENTITY, ENTITY_WITH_DIGITS] },
+			{ begin: /'/, end: /'/, contains: [EXPRESSION, ENTITY, ENTITY_WITH_DIGITS] },
+			{ begin: /[^\s"'=<>`]+/ }
+		]
 	};
 
 	const ATTRIBUTE_VALUE = {
@@ -248,16 +302,19 @@ function visualforce (hljs) {
 		contains: [ATTRIBUTE_NAME, ATTRIBUTE_VALUE]
 	};
 
+	// The end of `<script src="a.js" />`. A quoted value can hold a `>`.
+	const SELF_CLOSING_RE = /(?:"[^"]*"|'[^']*'|[^"'>])*\/>/;
+
 	// A tag that holds code in another language. `<script src="a.js" />` holds no code, so
 	// it is an ordinary tag.
 	const codeTag = (name, subLanguage) => ({
 		scope: 'tag',
-		begin: regex.concat('<', name, /(?=[\s>])(?![^>]*\/>)/),
+		begin: regex.concat('<', name, /(?=[\s>])/, '(?!', SELF_CLOSING_RE, ')'),
 		end: />/,
 		keywords: { name },
 		contains: [ATTRIBUTES],
 		starts: {
-			end: regex.concat('</', name, '>'),
+			end: regex.concat('</', name, /\s*>/),
 			returnEnd: true,
 			subLanguage,
 			contains: [EXPRESSION]
@@ -269,7 +326,7 @@ function visualforce (hljs) {
 
 	const OPEN_TAG = {
 		scope: 'tag',
-		begin: regex.concat(/<(?!aura:)/, regex.lookahead(regex.concat(TAG_NAME_RE, /(?:\/?>|\s)/))),
+		begin: regex.concat(/<(?!(?:aura|lightning):)/, regex.lookahead(regex.concat(TAG_NAME_RE, /(?:\/?>|\s)/))),
 		end: /\/?>/,
 		contains: [
 			{
@@ -281,24 +338,36 @@ function visualforce (hljs) {
 		]
 	};
 
-	// `<apex:page>`. Only Visualforce has the prefix `apex`.
-	const APEX_TAG = hljs.inherit(OPEN_TAG, { begin: /<(?=apex:[a-z])/, relevance: 10 });
+	// `<apex:page>`, `<messaging:emailTemplate>`, `<flow:interview>`
+	const VISUALFORCE_NAME_RE = regex.either(regex.concat(regex.either(...NAMESPACES), /:[a-z]/), regex.concat(regex.either(...COMPONENTS), /[\s/>]/));
+	const VISUALFORCE_TAG = hljs.inherit(OPEN_TAG, {
+		begin: regex.concat('<', regex.lookahead(VISUALFORCE_NAME_RE)),
+		relevance: 10
+	});
 
 	const CLOSE_TAG = {
 		scope: 'tag',
 		begin: regex.concat(/<\//, regex.lookahead(regex.concat(TAG_NAME_RE, />/))),
 		contains: [
 			{ scope: 'name', begin: TAG_NAME_RE, relevance: 0 },
-			{ begin: />/, relevance: 0, endsParent: true }
+			{ begin: /\s*>/, relevance: 0, endsParent: true }
 		]
 	};
+
+	// `</apex:page >`, also with a line break before the `>`. The xml grammar does not match
+	// these, so they must not add relevance: if they do, HTML is detected as Visualforce.
+	const CLOSE_TAG_WITH_SPACE = hljs.inherit(CLOSE_TAG, {
+		begin: regex.concat(/<\//, regex.lookahead(regex.concat(TAG_NAME_RE, /\s+>/))),
+		relevance: 0
+	});
 
 	/* --------------------------------------------------------------- ILLEGAL */
 
 	// The start of code in other languages, which stops the detection as Visualforce:
-	// `<?php`, `<?=`, `<%` (JSP, ERB), and `<aura:component>`. PROCESSING_INSTRUCTION and
-	// OPEN_TAG must not match these, because Highlight.js tries `contains` before `illegal`.
-	const ILLEGAL_IN_PAGE = [/<\?(?:php|=)/, /<%/, /<aura:/];
+	// `<?php`, `<?=`, `<%` (JSP, ERB), and the Aura tags `<aura:component>` and
+	// `<lightning:card>`. PROCESSING_INSTRUCTION and OPEN_TAG must not match these, because
+	// Highlight.js tries `contains` before `illegal`.
+	const ILLEGAL_IN_PAGE = [/<\?(?:php|=)/, /<%/, /<(?:aura|lightning):/];
 
 	return {
 		name: 'Visualforce',
@@ -310,6 +379,7 @@ function visualforce (hljs) {
 		contains: [
 			EXPRESSION,
 			ENTITY,
+			ENTITY_WITH_DIGITS,
 			COMMENT,
 			CDATA,
 			DECLARATION,
@@ -318,9 +388,10 @@ function visualforce (hljs) {
 			// These 3 rules must be before OPEN_TAG, which also matches their tags.
 			STYLE_TAG,
 			SCRIPT_TAG,
-			APEX_TAG,
+			VISUALFORCE_TAG,
 			OPEN_TAG,
-			CLOSE_TAG
+			CLOSE_TAG,
+			CLOSE_TAG_WITH_SPACE
 		]
 	};
 }

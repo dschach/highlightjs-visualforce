@@ -19,7 +19,10 @@
     ".": {
       "import": "./dist/visualforce.es.js",
       "require": "./dist/visualforce.cjs"
-    }
+    },
+    "./dist/*": "./dist/*",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
   },
   "files": [
     "THIRD-PARTY-NOTICES.md",

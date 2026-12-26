@@ -19,7 +19,7 @@
  * balanced — an unmatched one silently mangles the changelog.
  *
  * Exits 1 (blocks the commit) if the format is wrong, a breaking change lacks
- * its footer, or a control marker is unbalanced. It also blocks these faults:
+ * its footer or has more than one, or a control marker is unbalanced. It also blocks these faults:
  * a description that starts with an upper-case letter, ends with a full stop,
  * or holds an `@word`; a nested commit title longer than 72 characters; a
  * `Co-Authored-By` trailer that names a Claude model or version; and a
@@ -39,12 +39,19 @@ if (!msgFile) {
 	process.exit(0); // non-fatal
 }
 
-const msg = fs.readFileSync(msgFile, 'utf8').trim();
+// Read only the text that git keeps. `git commit -v` adds a scissors line with the diff
+// below it, and the editor template has comment lines that start with `#`. The first
+// character of the scissors line depends on core.commentChar.
+const msg = fs
+	.readFileSync(msgFile, 'utf8')
+	.replace(/^\S+ -+ >8 -+$[\s\S]*/m, '')
+	.replace(/^#.*$/gm, '')
+	.trim();
 
 // Ignore merge commits, git's own revert messages, fixups, and WIP — these
 // aren't authored prose. The match is case-sensitive (but for WIP), so that a
 // conventional `revert(scope): …` title is still linted.
-if (/^(Merge |Revert "|fixup!|squash!)/.test(msg) || /^WIP\b/i.test(msg)) {
+if (/^(Merge |Revert "|Reapply "|fixup!|squash!|amend!)/.test(msg) || /^WIP\b/i.test(msg)) {
 	process.exit(0);
 }
 
@@ -79,8 +86,12 @@ if (!VALID.test(firstLine)) {
 // exactly one `BREAKING CHANGE: ` paragraph in the body — that text is what heads
 // the changelog. Block the commit if it's missing so the signal never gets lost.
 const isBreaking = new RegExp(`^(${TYPE_LIST})(\\([^)]+\\))?!:`).test(firstLine);
-const hasBreakingFooter = /^BREAKING CHANGE: .+/m.test(msg);
-if (isBreaking && !hasBreakingFooter) {
+// The main message and each nested commit block are separate commits to release-please.
+const NESTED_BLOCK = /BEGIN_NESTED_COMMIT\b([\s\S]*?)END_NESTED_COMMIT\b/g;
+const mainMessage = msg.replace(NESTED_BLOCK, '');
+const commitParts = [mainMessage, ...[...msg.matchAll(NESTED_BLOCK)].map((m) => m[1])];
+const countBreakingFooters = (text) => (text.match(/^BREAKING[ -]CHANGE: .+/gm) || []).length;
+if (isBreaking && countBreakingFooters(mainMessage) === 0) {
 	console.error(`
 ✗  Breaking change (\`!\`) is missing its BREAKING CHANGE: footer
 
@@ -91,6 +102,21 @@ if (isBreaking && !hasBreakingFooter) {
 
    That paragraph is what surfaces at the top of the changelog. Add it, or drop
    the \`!\` if the change isn't actually breaking.
+
+   Your subject:
+   ${firstLine}
+`);
+	process.exit(1);
+}
+
+// Release-please keeps only the last `BREAKING CHANGE: ` paragraph of a commit, so a
+// second one silently removes the first from the changelog.
+if (commitParts.some((part) => countBreakingFooters(part) > 1)) {
+	console.error(`
+✗  More than one BREAKING CHANGE: paragraph
+
+   Release-please puts only the last one in the changelog. Join them into one
+   paragraph, or put each other breaking change in its own nested commit block.
 
    Your subject:
    ${firstLine}

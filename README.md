@@ -116,11 +116,13 @@ hljs.registerLanguage("javascript", javascript);
 hljs.registerLanguage("visualforce", visualforce);
 ```
 
+If you also use the language `xml` and automatic detection, register `xml` before `visualforce`. The grammar reads a detection value from it. The standard Highlight.js builds already do this.
+
 ## Automatic detection
 
-When a code block does not name its language, Highlight.js selects the language that fits best. The `<apex:` tags and the global variables, such as `$Label`, are the strongest signs of Visualforce.
+When a code block does not name its language, Highlight.js selects the language that fits best. The tags of the standard components, such as `<apex:page>` and `<messaging:emailTemplate>`, and the global variables, such as `$Label`, are the strongest signs of Visualforce.
 
-Some languages look like Visualforce, because they also have tags or expressions in braces. The grammar does not match PHP, JSP, ERB, Aura, Laravel Blade, and Agent Script code in automatic detection.
+Some languages look like Visualforce, because they also have tags or expressions in braces. The grammar does not match PHP, JSP, ERB, Laravel Blade, and Agent Script code in automatic detection, and it does not match Aura code with `<aura:` or `<lightning:` tags.
 
 Detection is not certain for short code, or for a page with almost no Visualforce tags. Use the class `language-visualforce` when you know the language.
 
