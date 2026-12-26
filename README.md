@@ -1,4 +1,14 @@
-# Visualforce - a language grammar for highlight.js
+# Visualforce - a highlight.js language grammar for the [Salesforce Platform](https://developer.salesforce.com)
+
+[![NPM](https://nodei.co/npm/highlightjs-visualforce.png)](https://www.npmjs.com/package/highlightjs-visualforce)
+
+![Salesforce Version](https://img.shields.io/badge/Winter_27-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20Release)
+![Salesforce API](https://img.shields.io/badge/68.0-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20API)
+[![npm version](https://img.shields.io/npm/v/highlightjs-visualforce)](https://www.npmjs.com/package/highlightjs-visualforce)
+[![npm downloads](https://img.shields.io/npm/dt/highlightjs-visualforce)](https://www.npmjs.com/package/highlightjs-visualforce)
+![install size](https://badgen.net/packagephobia/install/highlightjs-visualforce)
+[![License](https://img.shields.io/github/license/dschach/highlightjs-visualforce)](https://github.com/highlightjs/highlightjs-visualforce/blob/main/LICENSE)
+[![CDN download](https://badgen.net/badge/jsDelivr/download/blue?icon=jsdelivr)](https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/apex.min.js)
 
 A third-party [highlight.js](https://highlightjs.org/) grammar for Salesforce [Visualforce](https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-intro-what-is-it.html) pages and components.
 
