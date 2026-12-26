@@ -3,7 +3,13 @@
 # version and publishes a GitHub release. Settings are in release-please-config.json
 # and .release-please-manifest.json.
 #
-# This workflow does not publish to npm.
+# After a release, this workflow tests the released commit and stages it on npm.
+# A staged version is not public until a maintainer approves it on npm with 2FA:
+# https://docs.npmjs.com/staged-publishing
+#
+# npm trusts this repository and this file name, so there is no npm token. Keep both
+# the same as in the trusted publisher settings on npm:
+# https://docs.npmjs.com/trusted-publishers
 name: Release Please
 
 on:
@@ -12,7 +18,7 @@ on:
     branches:
       - main
 
-# No permissions by default. Release Please uses its own token.
+# No permissions by default. Each job asks for what it needs.
 permissions: {}
 
 # One run at a time, so 2 close pushes do not race on the release branch.
@@ -23,8 +29,13 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - name: "Run Release Please"
+        id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           # A fine-grained personal access token for this repository only, with read and
           # write access to Contents, Pull requests, and Issues. CI does not run on a
@@ -33,3 +44,95 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # The dependencies are installed and run here, in a job that cannot publish.
+  verify:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout the released commit"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+
+      - name: "Set up Node.js"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: "Install npm dependencies"
+        run: npm ci
+
+      - name: "Build and test"
+        run: npm test
+
+      # -I ignores the line that names the Highlight.js version.
+      - name: "Check that the readable files match the source"
+        run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/
+
+      # The minified files: the same steps as the `extra-build` job in ci.yml. The first
+      # checkout replaces the files of this repository in the workspace.
+      - name: "Check out Highlight.js"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: highlightjs/highlight.js
+          persist-credentials: false
+
+      - name: "Check out the released commit into extra/"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          path: extra/highlightjs-visualforce
+          persist-credentials: false
+
+      - name: "Install the Highlight.js dependencies"
+        run: npm ci
+
+      - name: "Run the Highlight.js CDN build"
+        run: node tools/build.js -t cdn
+
+      - name: "Check that the minified files match the CDN build"
+        run: git -C extra/highlightjs-visualforce diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/visualforce.min.js dist/visualforce.es.min.js
+
+  # This job publishes the committed files. It installs no dependencies and runs no
+  # package scripts, so no other code can use the npm identity.
+  stage:
+    needs: [release-please, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # the short-lived identity for npm
+    steps:
+      - name: "Checkout the released commit"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+
+      # npm stage needs npm 11.15 or later, so use the latest release of this Node.js
+      # version and not the one that the runner has.
+      - name: "Set up Node.js"
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          check-latest: true
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # A version with a suffix, such as 1.0.0-beta.1, gets the tag "next", so that
+      # `npm install` does not select it.
+      - name: "Stage the package on npm"
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          case "$version" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm stage publish --ignore-scripts --provenance --access public --tag "$tag"

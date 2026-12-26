@@ -120,6 +120,10 @@ npm run build
 
 That writes `dist/visualforce.es.js`, `dist/visualforce.cjs`, and the CDN build `dist/visualforce.js` (`hljs.registerLanguage` at the bottom). Commit them.
 
+### Releases
+
+After a push to `main`, Release Please opens or updates a release pull request with the next version and the new `CHANGELOG.md` entries. When that pull request merges, Release Please tags the version and publishes a GitHub release. The same workflow then tests the released commit and stages the package on npm. A maintainer approves the staged version on npm before it is public.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
