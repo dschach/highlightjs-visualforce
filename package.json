@@ -12,7 +12,7 @@
     "url": "https://github.com/dschach/highlightjs-visualforce/issues"
   },
   "author": "David Schach (https://github.com/dschach)",
-  "license": "MIT",
+  "license": "MIT AND BSD-3-Clause",
   "main": "dist/visualforce.cjs",
   "module": "dist/visualforce.es.js",
   "exports": {
@@ -22,6 +22,7 @@
     }
   },
   "files": [
+    "THIRD-PARTY-NOTICES.md",
     "dist",
     "src"
   ],

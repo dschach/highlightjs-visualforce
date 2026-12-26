@@ -4,7 +4,7 @@ A third-party [highlight.js](https://highlightjs.org/) grammar for Salesforce [V
 
 The language name is `visualforce`, and its alias is `vf`.
 
-> **Note:** The grammar rules are still a placeholder. They do not highlight Visualforce yet.
+The grammar highlights the HTML and XML in a page, the code in `<script>` and `<style>`, and Visualforce expressions such as `{!account.Name}`. To highlight the code in `<script>` and `<style>`, also register the Highlight.js languages `javascript` and `css`.
 
 ## Usage
 
@@ -102,3 +102,5 @@ That writes `dist/visualforce.es.js`, `dist/visualforce.cjs`, and the CDN build 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The HTML and XML rules come from Highlight.js, which has the BSD 3-Clause license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

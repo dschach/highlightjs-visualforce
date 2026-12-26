@@ -1,0 +1,22 @@
+<apex:page>
+  <style>
+    .box { color: {!boxColor}; margin: 4px; }
+    .note { background: url("{!$Resource.background}"); }
+  </style>
+  <script>
+    const name = '{!JSENCODE(account.Name)}';
+    const label = "{!JSENCODE($Label.Late)} now";
+    if ({!isPaid} && rows > {!rowCount}) {
+      show(`total {!total}`); // {!comment}
+    }
+  </script>
+  <script src="{!URLFOR($Resource.app, 'js/app.js')}" />
+  <p title="{!$Label.Title}">After a script with no code</p>
+  <script type="text/javascript">
+    document.querySelector('#total').hidden = true;
+  </script>
+  <style type="text/css">
+    #total { margin-top: -4px; }
+  </style>
+  <p>After the style</p>
+</apex:page>

@@ -2,25 +2,262 @@
 
 /*
 Language: Visualforce
-Description: Markup of Salesforce Visualforce pages and components. The rules are still a placeholder.
+Description: Markup of Salesforce Visualforce pages and components.
 Author: David Schach (https://github.com/dschach)
+Website: https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-intro-what-is-it.html
 Category: template
+
+The HTML and XML rules come from src/languages/xml.js of Highlight.js, with changes.
+Copyright (c) 2006, Ivan Sagalaev. BSD 3-Clause License, see THIRD-PARTY-NOTICES.md.
 */
 
+/** @type LanguageFn */
 function visualforce (hljs) {
+	const regex = hljs.regex;
+
+	/* ----------------------------------------------------------------- NAMES */
+
+	// The Unicode letter class covers almost all names that XML permits.
+	const TAG_NAME_RE = regex.concat(/[\p{L}_]/u, regex.optional(/[\p{L}0-9_.-]*:/u), /[\p{L}0-9_.-]*/u);
+	const ATTRIBUTE_NAME_RE = /[\p{L}0-9._:-]+/u;
+
+	// `&amp;`, `&#160;`, `&#xa0;`
+	const ENTITY = {
+		scope: 'symbol',
+		match: /&[a-z]+;|&#[0-9]+;|&#x[a-f0-9]+;/
+	};
+
+	/* ----------------------------------------------------------- EXPRESSIONS */
+
+	// Plan B is active: each part inside `{! }` has its own scope.
+	// Plan C also gives the braces and the names a scope. To use it, remove the comment
+	// marks from the line or lines below each "Plan C" comment.
+
+	const EXPRESSION_STRING = {
+		scope: 'string',
+		match: /'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/,
+		relevance: 0
+	};
+
+	// `$Label`, `$CurrentPage`
+	const GLOBAL_VARIABLE = {
+		scope: 'variable.language',
+		match: /\$[a-z]\w*/,
+		relevance: 0
+	};
+
+	const LITERAL = {
+		scope: 'literal',
+		match: /\b(?:true|false|null)\b/,
+		relevance: 0
+	};
+
+	// `IF(`, `JSENCODE(`
+	const FUNCTION_CALL = {
+		scope: 'built_in',
+		match: /\b[a-z_]\w*(?=\s*\()/,
+		relevance: 0
+	};
+
+	// The names after a dot: `.Name`, `.parameters`
+	const PROPERTY = {
+		match: [/\./, /[a-z_]\w*/],
+		scope: { 2: 'property' },
+		relevance: 0
+	};
+
+	// `-5` is a negative number at the start of an expression, and after an operator, a
+	// bracket, a comma, or an entity such as `&lt;`. In `a -5` and `a-5`, the `-` is an
+	// operator.
+	const NEGATIVE_SIGN_RE = /(?:-(?<=[=(,[+*/^<>&|!;-]\s*-))?/;
+	const NUMBER = {
+		scope: 'number',
+		match: regex.concat(NEGATIVE_SIGN_RE, /(?:\b\d+(?:\.\d+)?|(?<![\w)\]])\.\d+)\b/),
+		relevance: 0
+	};
+
+	// Plan C: the names that are not after a dot
+	// const NAME = { scope: 'template-variable', match: /\b[a-z_]\w*/, relevance: 0 };
+
+	const OPERATOR = {
+		scope: 'operator',
+		match: /&&|\|\||==|!=|<>|<=|>=|[-+*/^=<>&!]/,
+		relevance: 0
+	};
+
+	// `{!IF(count > 1, $Label.Many, account.Name)}`
+	const EXPRESSION = {
+		scope: 'subst',
+		begin: /\{!/,
+		end: /\}/,
+		// Plan C: the braces
+		// beginScope: 'template-variable',
+		// endScope: 'template-variable',
+		contains: [
+			EXPRESSION_STRING,
+			// ENTITY and NUMBER must be before OPERATOR, because they can start with `&` or `-`.
+			ENTITY,
+			GLOBAL_VARIABLE,
+			LITERAL,
+			FUNCTION_CALL,
+			PROPERTY,
+			NUMBER,
+			// Plan C: the names
+			// NAME,
+			OPERATOR
+		]
+	};
+
+	/* ---------------------------------------------------------- DECLARATIONS */
+
+	const COMMENT = hljs.COMMENT(/<!--/, /--!?>/);
+
+	const CDATA = {
+		begin: /<!\[CDATA\[/,
+		end: /\]\]>/,
+		relevance: 10
+	};
+
+	const DECLARATION_KEYWORD = {
+		begin: /\s/,
+		contains: [
+			{
+				scope: 'keyword',
+				begin: /#?[a-z_][a-z1-9_-]+/,
+				illegal: /\n/
+			}
+		]
+	};
+
+	const DECLARATION_GROUP = hljs.inherit(DECLARATION_KEYWORD, { begin: /\(/, end: /\)/ });
+
+	const DECLARATION_PARTS = [DECLARATION_KEYWORD, hljs.QUOTE_STRING_MODE, hljs.APOS_STRING_MODE, DECLARATION_GROUP];
+
+	// `<!ENTITY nbsp "&#160;">` inside the brackets of a DOCTYPE
+	const INNER_DECLARATION = {
+		scope: 'meta.processing',
+		begin: /<![a-z]/,
+		end: />/,
+		contains: DECLARATION_PARTS
+	};
+
+	const DECLARATION_BLOCK = {
+		begin: /\[/,
+		end: /\]/,
+		contains: [INNER_DECLARATION]
+	};
+
+	// `<!DOCTYPE html>`
+	const DECLARATION = {
+		scope: 'meta.processing',
+		begin: /<![a-z]/,
+		end: />/,
+		relevance: 10,
+		contains: [...DECLARATION_PARTS, DECLARATION_BLOCK]
+	};
+
+	// `<?xml version="1.0"?>`
+	const XML_DECLARATION = {
+		scope: 'meta.processing',
+		begin: /<\?xml/,
+		end: /\?>/,
+		relevance: 10,
+		contains: [hljs.QUOTE_STRING_MODE]
+	};
+
+	const PROCESSING_INSTRUCTION = {
+		scope: 'meta.processing',
+		begin: /<\?[a-z][a-z0-9]+/,
+		end: /\?>/
+	};
+
+	/* ------------------------------------------------------------------ TAGS */
+
+	const ATTRIBUTE_NAME = {
+		scope: 'attr',
+		begin: ATTRIBUTE_NAME_RE,
+		relevance: 0
+	};
+
+	const ATTRIBUTE_STRING = {
+		scope: 'string',
+		endsParent: true,
+		variants: [{ begin: /"/, end: /"/, contains: [EXPRESSION, ENTITY] }, { begin: /'/, end: /'/, contains: [EXPRESSION, ENTITY] }, { begin: /[^\s"'=<>`]+/ }]
+	};
+
+	const ATTRIBUTE_VALUE = {
+		begin: /=\s*/,
+		relevance: 0,
+		contains: [ATTRIBUTE_STRING]
+	};
+
+	const ATTRIBUTES = {
+		endsWithParent: true,
+		illegal: /</,
+		relevance: 0,
+		contains: [ATTRIBUTE_NAME, ATTRIBUTE_VALUE]
+	};
+
+	// A tag that holds code in another language. `<script src="a.js" />` holds no code, so
+	// it is an ordinary tag.
+	const codeTag = (name, subLanguage) => ({
+		scope: 'tag',
+		begin: regex.concat('<', name, /(?=[\s>])(?![^>]*\/>)/),
+		end: />/,
+		keywords: { name },
+		contains: [ATTRIBUTES],
+		starts: {
+			end: regex.concat('</', name, '>'),
+			returnEnd: true,
+			subLanguage,
+			contains: [EXPRESSION]
+		}
+	});
+
+	const STYLE_TAG = codeTag('style', 'css');
+	const SCRIPT_TAG = codeTag('script', 'javascript');
+
+	const OPEN_TAG = {
+		scope: 'tag',
+		begin: regex.concat(/</, regex.lookahead(regex.concat(TAG_NAME_RE, /(?:\/?>|\s)/))),
+		end: /\/?>/,
+		contains: [
+			{
+				scope: 'name',
+				begin: TAG_NAME_RE,
+				relevance: 0,
+				starts: ATTRIBUTES
+			}
+		]
+	};
+
+	const CLOSE_TAG = {
+		scope: 'tag',
+		begin: regex.concat(/<\//, regex.lookahead(regex.concat(TAG_NAME_RE, />/))),
+		contains: [
+			{ scope: 'name', begin: TAG_NAME_RE, relevance: 0 },
+			{ begin: />/, relevance: 0, endsParent: true }
+		]
+	};
+
 	return {
 		name: 'Visualforce',
 		aliases: ['vf'],
-		keywords: {
-			keyword: 'fn let',
-			literal: 'true false'
-		},
+		case_insensitive: true,
+		unicodeRegex: true,
 		contains: [
-			hljs.HASH_COMMENT_MODE,
-			{
-				match: /"[^"]*"/,
-				scope: 'string'
-			}
+			EXPRESSION,
+			ENTITY,
+			COMMENT,
+			CDATA,
+			DECLARATION,
+			XML_DECLARATION,
+			PROCESSING_INSTRUCTION,
+			// These 2 rules must be before OPEN_TAG, which also matches their tags.
+			STYLE_TAG,
+			SCRIPT_TAG,
+			OPEN_TAG,
+			CLOSE_TAG
 		]
 	};
 }
