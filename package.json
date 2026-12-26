@@ -34,6 +34,8 @@
   ],
   "scripts": {
     "build": "rollup -c",
+    "build:all": "npm run build && npm run build:cdn",
+    "build:cdn": "node scripts/build-cdn.js",
     "precommit": "lint-staged",
     "prepare": "husky",
     "prettier": "prettier --write .",
