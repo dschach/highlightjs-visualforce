@@ -7,99 +7,183 @@
 [![npm version](https://img.shields.io/npm/v/highlightjs-visualforce)](https://www.npmjs.com/package/highlightjs-visualforce)
 [![npm downloads](https://img.shields.io/npm/dt/highlightjs-visualforce)](https://www.npmjs.com/package/highlightjs-visualforce)
 ![install size](https://badgen.net/packagephobia/install/highlightjs-visualforce)
-[![License](https://img.shields.io/github/license/dschach/highlightjs-visualforce)](https://github.com/highlightjs/highlightjs-visualforce/blob/main/LICENSE)
-[![CDN download](https://badgen.net/badge/jsDelivr/download/blue?icon=jsdelivr)](https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/apex.min.js)
+[![License](https://img.shields.io/github/license/dschach/highlightjs-visualforce)](https://github.com/dschach/highlightjs-visualforce/blob/main/LICENSE)
+[![CDN download](https://badgen.net/badge/jsDelivr/download/blue?icon=jsdelivr)](https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/visualforce.min.js)
 
-A third-party [highlight.js](https://highlightjs.org/) grammar for Salesforce [Visualforce](https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-intro-what-is-it.html) pages and components.
+[![open issues](https://badgen.net/github/open-issues/dschach/highlightjs-visualforce?label=issues)](https://github.com/dschach/highlightjs-visualforce/issues)
+
+A [Highlight.js](https://highlightjs.org/) language definition for [Visualforce](https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-intro-what-is-it.html), the Salesforce markup language for pages (`.page` files) and components (`.component` files).
+
+## What it highlights
+
+- The HTML and XML in a page: tags, attributes, comments, entities, and declarations.
+- Visualforce expressions, such as `{!IF(count > 1, $Label.Many, account.Name)}`. They work in text, in attribute values, and inside `<script>` and `<style>` tags.
+- The parts of each expression: global variables such as `$User` and `$CurrentPage`, functions, properties, strings, numbers, literals, and operators.
+- JavaScript in `<script>` tags, and CSS in `<style>` tags.
 
 The language name is `visualforce`, and its alias is `vf`.
 
-The grammar highlights the HTML and XML in a page, the code in `<script>` and `<style>`, and Visualforce expressions such as `{!account.Name}`. To highlight the code in `<script>` and `<style>`, also register the Highlight.js languages `javascript` and `css`.
+## Requirements
+
+- Highlight.js 11.11.0 or later.
+- The Highlight.js languages `javascript` and `css`, to highlight the code in `<script>` and `<style>` tags. The standard Highlight.js builds include both. Without them, that code has no color, and the rest of the page works.
+- A JavaScript engine with regular expression lookbehind. Safari supports lookbehind from version 16.4.
+
+## Installation
+
+```bash
+npm install highlight.js highlightjs-visualforce
+```
+
+A web page can also load the files from a CDN, with no installation.
 
 ## Usage
 
-Simply include the Highlight.js library in your webpage or Node app, then load this module.
+### In a web page
 
-### Static website or simple usage
-
-Simply load the module after loading Highlight.js. You'll use the minified version found in the `dist` directory. This module is just a CDN build of the grammar, so it will register itself as the Javascript is loaded.
+Load this grammar after Highlight.js. The file in `dist` registers itself when it loads.
 
 ```html
-<script type="text/javascript" src="/path/to/highlight.min.js"></script>
-<script type="text/javascript" src="/path/to/visualforce.min.js"></script>
-<script type="text/javascript">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/styles/github.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/visualforce.min.js"></script>
+<script>
   hljs.highlightAll();
 </script>
 ```
 
-### Using directly from the UNPKG CDN
+Mark each code block with the language. In the HTML of your page, write `<` as `&lt;` and `&` as `&amp;`, so that the browser shows the code and does not run it:
 
 ```html
-<script type="text/javascript" src="https://unpkg.com/highlightjs-visualforce/dist/visualforce.min.js"></script>
+<pre><code class="language-visualforce">&lt;apex:page controller="InvoiceController"&gt;
+  &lt;apex:outputText value="{!$User.FirstName}" /&gt;
+&lt;/apex:page&gt;
+</code></pre>
 ```
 
-- More info: <https://unpkg.com>
+The short name also works: `class="language-vf"`.
 
-### With Node or another build system
+The same files are on [UNPKG](https://unpkg.com):
 
-If you're using Node / Webpack / Rollup / Browserify, etc, simply load the grammar module, then register it with Highlight.js.
-
-CommonJS (Highlight.js v11):
-
-```javascript
-var hljs = require("highlight.js");
-var hljsVisualforce = require("highlightjs-visualforce");
-
-hljs.registerLanguage("visualforce", hljsVisualforce);
-hljs.highlightAll();
+```html
+<script src="https://unpkg.com/highlightjs-visualforce/dist/visualforce.min.js"></script>
 ```
 
-ESM:
+### In a web page, with ES modules
 
-```javascript
+```html
+<script type="module">
+  import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/es/highlight.min.js";
+  import visualforce from "https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/visualforce.es.min.js";
+
+  hljs.registerLanguage("visualforce", visualforce);
+  hljs.highlightAll();
+</script>
+```
+
+### With Node.js or a build system
+
+ES module:
+
+```js
 import hljs from "highlight.js";
-import hljsVisualforce from "highlightjs-visualforce";
+import visualforce from "highlightjs-visualforce";
 
-hljs.registerLanguage("visualforce", hljsVisualforce);
-hljs.highlightAll();
+hljs.registerLanguage("visualforce", visualforce);
+const html = hljs.highlight("<p>{!account.Name}</p>", { language: "visualforce" }).value;
 ```
 
-## Develop
+CommonJS:
 
-Clone [highlight.js](https://github.com/highlightjs/highlight.js) and clone this repo into `extra/`:
+```js
+const hljs = require("highlight.js");
+const visualforce = require("highlightjs-visualforce");
+
+hljs.registerLanguage("visualforce", visualforce);
+const html = hljs.highlight("<p>{!account.Name}</p>", { language: "visualforce" }).value;
+```
+
+To load only the languages that you need, use the core of Highlight.js:
+
+```js
+import hljs from "highlight.js/lib/core";
+import css from "highlight.js/lib/languages/css";
+import javascript from "highlight.js/lib/languages/javascript";
+import visualforce from "highlightjs-visualforce";
+
+hljs.registerLanguage("css", css);
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("visualforce", visualforce);
+```
+
+## Automatic detection
+
+When a code block does not name its language, Highlight.js selects the language that fits best. The `<apex:` tags and the global variables, such as `$Label`, are the strongest signs of Visualforce.
+
+Some languages look like Visualforce, because they also have tags or expressions in braces. The grammar does not match PHP, JSP, ERB, Aura, Laravel Blade, and Agent Script code in automatic detection.
+
+Detection is not certain for short code, or for a page with almost no Visualforce tags. Use the class `language-visualforce` when you know the language.
+
+## Highlight scopes
+
+The grammar uses only standard Highlight.js scopes, so each [Highlight.js theme](https://highlightjs.org/demo) works without changes.
+
+| Visualforce                                                         | Scope               |
+| ------------------------------------------------------------------- | ------------------- |
+| Tags, such as `<apex:page>`                                         | `tag`               |
+| Tag names, such as `apex:page`                                      | `name`              |
+| Attribute names                                                     | `attr`              |
+| Attribute values, and strings in an expression                      | `string`            |
+| `{!...}` expressions                                                | `subst`             |
+| Global variables, such as `$User` and `$Label`                      | `variable.language` |
+| Function names before `(`, such as `IF` and `URLFOR`                | `built_in`          |
+| Names after a dot, such as `.Name`                                  | `property`          |
+| Numbers, also negative numbers                                      | `number`            |
+| `true`, `false`, and `null`                                         | `literal`           |
+| Operators, such as `&&`, `==`, and `+`                              | `operator`          |
+| Entities, such as `&nbsp;`                                          | `symbol`            |
+| Comments                                                            | `comment`           |
+| Declarations, such as `<!DOCTYPE html>` and `<?xml version="1.0"?>` | `meta.processing`   |
+
+The code in `<script>` and `<style>` tags has the scopes of the JavaScript and CSS grammars.
+
+## Development
+
+The CI jobs use the Node.js version in `.node-version`.
+
+```bash
+npm install
+```
+
+```bash
+npm test
+```
+
+`npm test` builds the 3 readable files in `dist`, and then runs the tests:
+
+- The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file.
+- The detection tests check that Highlight.js detects the samples in `test/detect/visualforce` as Visualforce, and that it does not detect samples of other languages as Visualforce.
+
+### Build the minified files
+
+The 2 minified files come from the Highlight.js CDN build. `npm run build` does not make them. After a change to the grammar, make all 5 files in `dist`, and commit them:
+
+```bash
+npm run build:all
+```
+
+To make only the minified files, run `npm run build:cdn`. The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`. Then it runs the CDN build on `src` and copies the 2 files into `dist`. The `extra-build` job in `.github/workflows/ci.yml` runs the same build, and fails if the committed files differ from it.
+
+To run the Highlight.js markup tests for this grammar, clone this repository into the `extra` folder of a Highlight.js checkout:
 
 ```bash
 git clone https://github.com/highlightjs/highlight.js.git
 cd highlight.js
 git clone https://github.com/dschach/highlightjs-visualforce.git extra/highlightjs-visualforce
 npm install
-```
-
-Markup tests for extras:
-
-```bash
+npm run build
 ONLY_EXTRA=true npm run test-markup
 ```
-
-Minified CDN files (`dist/visualforce.min.js` and `dist/visualforce.es.min.js`):
-
-```bash
-node tools/build.js -t cdn
-```
-
-You can also make the minified files without your own Highlight.js checkout. In this repo, run:
-
-```bash
-npm run build:cdn
-```
-
-The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`. Then it runs the same CDN build on `src/` and copies the 2 files into `dist/`.
-
-To make all 5 files in `dist/` with 1 command, run `npm run build:all`.
-
-Commit the generated `dist/` files.
-
-In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/visualforce.es.js`.
 
 ### Developer page
 
@@ -118,24 +202,42 @@ Then open <http://localhost:8080/tools/developer.html>. Paste code into the page
 
 The page loads the grammar from `src/languages/visualforce.js` by default, so you do not need to build after each change. Select `dist/visualforce.min.js` in the Grammar list to test the build. The page keeps your code, language, theme, and grammar in the browser's local storage.
 
-To test your own themes, put the `.css` files in `tools/custom-themes/`.
+To test your own themes, put the `.css` files in `tools/custom-themes`.
 
-### Build without Highlight.js
+### Commits and releases
 
-Self-contained ESM build (no highlight.js checkout):
+`npm install` sets up the Husky git hooks:
 
-```bash
-npm run build
-```
-
-That writes `dist/visualforce.es.js`, `dist/visualforce.cjs`, and the CDN build `dist/visualforce.js` (`hljs.registerLanguage` at the bottom). Commit them.
-
-### Releases
+- The `commit-msg` hook runs `scripts/lint-commit-msg.cjs`. Each commit title must be a Conventional Commit with a scope, such as `fix(grammar): end a string at a line break`.
+- The `pre-commit` hook runs lint-staged, which formats the staged files with Prettier.
 
 After a push to `main`, Release Please opens or updates a release pull request with the next version and the new `CHANGELOG.md` entries. When that pull request merges, Release Please tags the version and publishes a GitHub release. The same workflow then tests the released commit and stages the package on npm. A maintainer approves the staged version on npm before it is public.
 
+### Files
+
+| Path                           | Contents                                                         | In the npm package |
+| ------------------------------ | ---------------------------------------------------------------- | ------------------ |
+| `src/languages/visualforce.js` | The language definition (ES module)                              | Yes                |
+| `dist/visualforce.min.js`      | Browser build that registers itself with the global `hljs`       | Yes                |
+| `dist/visualforce.js`          | Browser build, not minified                                      | Yes                |
+| `dist/visualforce.es.min.js`   | ES module build                                                  | Yes                |
+| `dist/visualforce.es.js`       | ES module build, not minified                                    | Yes                |
+| `dist/visualforce.cjs`         | CommonJS build, which `require("highlightjs-visualforce")` loads | Yes                |
+| `test/markup/visualforce`      | Markup tests                                                     | No                 |
+| `test/detect/visualforce`      | Language detection tests                                         | No                 |
+| `tools/developer.html`         | Developer page                                                   | No                 |
+
+## Related grammars
+
+- [highlightjs-apex](https://github.com/highlightjs/highlightjs-apex) highlights Apex classes and triggers, and SOQL.
+- [highlightjs-agentscript](https://github.com/dschach/highlightjs-agentscript) highlights Agent Script, the language for Agentforce agents.
+
+## Contributing
+
+Issues and pull requests are welcome.
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE)
 
 The HTML and XML rules come from Highlight.js, which has the BSD 3-Clause license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
