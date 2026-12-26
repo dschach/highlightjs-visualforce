@@ -14,7 +14,9 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
-      - run: git diff --exit-code dist/example.es.js dist/example.cjs dist/example.js
+      # -I ignores the line that names the Highlight.js version, so an update of
+      # Highlight.js in package-lock.json does not make this check fail.
+      - run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/example.es.js dist/example.cjs dist/example.js
 
   extra-build:
     runs-on: ubuntu-latest
@@ -30,4 +32,6 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: node tools/build.js -t cdn
-      - run: git -C extra/highlightjs-grammar-template diff --exit-code dist/example.min.js dist/example.es.min.js
+      # This job builds with the newest Highlight.js. -I ignores the line that names
+      # its version, so a new Highlight.js release does not make this check fail.
+      - run: git -C extra/highlightjs-grammar-template diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/example.min.js dist/example.es.min.js
