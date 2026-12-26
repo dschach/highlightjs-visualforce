@@ -1,7 +1,11 @@
 name: CI
 
+# A branch is tested through its pull request, so a push runs only on main.
 on:
+  workflow_dispatch:
   push:
+    branches:
+      - main
   pull_request:
 
 jobs:
@@ -11,12 +15,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
       - run: npm ci
       - run: npm test
       # -I ignores the line that names the Highlight.js version, so an update of
       # Highlight.js in package-lock.json does not make this check fail.
       - run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/example.es.js dist/example.cjs dist/example.js
+
+  prettier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm run prettier:verify
 
   extra-build:
     runs-on: ubuntu-latest
@@ -29,7 +43,7 @@ jobs:
           path: extra/highlightjs-grammar-template
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: extra/highlightjs-grammar-template/.node-version
       - run: npm ci
       - run: node tools/build.js -t cdn
       # This job builds with the newest Highlight.js. -I ignores the line that names
