@@ -1,0 +1,6 @@
+<messaging:emailTemplate subject="Your order" recipientType="Contact" relatedToType="Order">
+  <messaging:htmlEmailBody>
+    <p>Dear {!recipient.Name},</p>
+    <p>Your order {!relatedTo.OrderNumber} is ready.</p>
+  </messaging:htmlEmailBody>
+</messaging:emailTemplate>

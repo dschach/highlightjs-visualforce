@@ -1,0 +1,4 @@
+<apex:page controller="ContactController">
+  <apex:outputText value="{!IF(ISBLANK(contact.Email), &quot;none@example.com&quot;, contact.Email)}" />
+  <p>{!contact.Name}</p>
+</apex:page>
