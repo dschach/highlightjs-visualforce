@@ -72,33 +72,12 @@ jobs:
       - name: "Build and test"
         run: npm test
 
-      # -I ignores the line that names the Highlight.js version.
+      # -I ignores the line that names the Highlight.js version. The `extra-build` job in
+      # ci.yml checks the minified files on each pull request. That check is not repeated
+      # here, because it builds with the newest Highlight.js: a change in Highlight.js could
+      # then stop the release after its tag exists.
       - name: "Check that the readable files match the source"
         run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/
-
-      # The minified files: the same steps as the `extra-build` job in ci.yml. The first
-      # checkout replaces the files of this repository in the workspace.
-      - name: "Check out Highlight.js"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: highlightjs/highlight.js
-          persist-credentials: false
-
-      - name: "Check out the released commit into extra/"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.release-please.outputs.sha }}
-          path: extra/highlightjs-visualforce
-          persist-credentials: false
-
-      - name: "Install the Highlight.js dependencies"
-        run: npm ci
-
-      - name: "Run the Highlight.js CDN build"
-        run: node tools/build.js -t cdn
-
-      - name: "Check that the minified files match the CDN build"
-        run: git -C extra/highlightjs-visualforce diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/visualforce.min.js dist/visualforce.es.min.js
 
   # This job publishes the committed files. It installs no dependencies and runs no
   # package scripts, so no other code can use the npm identity.
