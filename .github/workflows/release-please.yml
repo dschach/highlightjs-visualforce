@@ -1,0 +1,35 @@
+# Release Please keeps a release pull request open against main. The pull request
+# holds the next version and the changelog. When it merges, Release Please tags the
+# version and publishes a GitHub release. Settings are in release-please-config.json
+# and .release-please-manifest.json.
+#
+# This workflow does not publish to npm.
+name: Release Please
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+# No permissions by default. Release Please uses its own token.
+permissions: {}
+
+# One run at a time, so 2 close pushes do not race on the release branch.
+concurrency:
+  group: release-please
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          # A fine-grained personal access token for this repository only, with read and
+          # write access to Contents, Pull requests, and Issues. CI does not run on a
+          # pull request that the default GITHUB_TOKEN opens, so there is no fallback:
+          # when the secret is missing, this step fails.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
