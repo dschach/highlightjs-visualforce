@@ -119,9 +119,14 @@ var hljsVisualforce = (function () {
 		// Plan C: the names that are not after a dot
 		// const NAME = { scope: 'template-variable', match: /\b[a-z_]\w*/, relevance: 0 };
 
+		// These are never in a Visualforce expression, but they are in `{! }` of other languages:
+		// `{!! $user->name !!}` in Laravel Blade, and `{!@variables.name}` in Agent Script.
+		const ILLEGAL_IN_EXPRESSION = /->|!!\}|@/;
+
+		// Highlight.js tries `contains` before `illegal`, so OPERATOR must not match `->` or `!!}`.
 		const OPERATOR = {
 			scope: 'operator',
-			match: /&&|\|\||==|!=|<>|<=|>=|[-+*/^=<>&!]/,
+			match: /&&|\|\||==|!=|<>|<=|>=|[+*/^=<>&]|-(?!>)|!(?!!\})/,
 			relevance: 0
 		};
 
@@ -130,6 +135,7 @@ var hljsVisualforce = (function () {
 			scope: 'subst',
 			begin: /\{!/,
 			end: /\}/,
+			illegal: ILLEGAL_IN_EXPRESSION,
 			// Plan C: the braces
 			// beginScope: 'template-variable',
 			// endScope: 'template-variable',
@@ -212,7 +218,7 @@ var hljsVisualforce = (function () {
 
 		const PROCESSING_INSTRUCTION = {
 			scope: 'meta.processing',
-			begin: /<\?[a-z][a-z0-9]+/,
+			begin: /<\?(?!php)[a-z][a-z0-9]+/,
 			end: /\?>/
 		};
 
@@ -264,7 +270,7 @@ var hljsVisualforce = (function () {
 
 		const OPEN_TAG = {
 			scope: 'tag',
-			begin: regex.concat(/</, regex.lookahead(regex.concat(TAG_NAME_RE, /(?:\/?>|\s)/))),
+			begin: regex.concat(/<(?!aura:)/, regex.lookahead(regex.concat(TAG_NAME_RE, /(?:\/?>|\s)/))),
 			end: /\/?>/,
 			contains: [
 				{
@@ -288,12 +294,20 @@ var hljsVisualforce = (function () {
 			]
 		};
 
+		/* --------------------------------------------------------------- ILLEGAL */
+
+		// The start of code in other languages, which stops the detection as Visualforce:
+		// `<?php`, `<?=`, `<%` (JSP, ERB), and `<aura:component>`. PROCESSING_INSTRUCTION and
+		// OPEN_TAG must not match these, because Highlight.js tries `contains` before `illegal`.
+		const ILLEGAL_IN_PAGE = [/<\?(?:php|=)/, /<%/, /<aura:/];
+
 		return {
 			name: 'Visualforce',
 			aliases: ['vf'],
 			supersetOf: 'xml', // xml wins when both have the same relevance
 			case_insensitive: true,
 			unicodeRegex: true,
+			illegal: ILLEGAL_IN_PAGE,
 			contains: [
 				EXPRESSION,
 				ENTITY,
