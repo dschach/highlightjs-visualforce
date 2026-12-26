@@ -1,4 +1,4 @@
-// Makes dist/example.min.js and dist/example.es.min.js with the
+// Makes dist/visualforce.min.js and dist/visualforce.es.min.js with the
 // Highlight.js CDN build, the same build that the `extra-build` job in
 // .github/workflows/ci.yml runs.
 //
@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 
-const LANGUAGE = 'example';
+const LANGUAGE = 'visualforce';
 const HLJS_DIR = 'node_modules/.cache/highlight.js';
 const EXTRA_DIR = `${HLJS_DIR}/extra/grammar`;
 const FILES = [`${LANGUAGE}.min.js`, `${LANGUAGE}.es.min.js`];

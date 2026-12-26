@@ -2,28 +2,28 @@ import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
 const hljsVersion = require('highlight.js/package.json').version;
-const banner = `/*! \`example\` grammar built and tested with Highlight.js ${hljsVersion} */\n`;
+const banner = `/*! \`visualforce\` grammar built and tested with Highlight.js ${hljsVersion} */\n`;
 
 export default {
-	input: 'src/languages/example.js',
+	input: 'src/languages/visualforce.js',
 	output: [
 		{
-			file: 'dist/example.es.js',
+			file: 'dist/visualforce.es.js',
 			format: 'es',
 			banner
 		},
 		{
-			file: 'dist/example.cjs',
+			file: 'dist/visualforce.cjs',
 			format: 'cjs',
 			exports: 'default',
 			banner
 		},
 		{
-			file: 'dist/example.js',
+			file: 'dist/visualforce.js',
 			format: 'iife',
-			name: 'hljsExample',
+			name: 'hljsVisualforce',
 			banner,
-			footer: 'hljs.registerLanguage("example", hljsExample);'
+			footer: 'hljs.registerLanguage("visualforce", hljsVisualforce);'
 		}
 	]
 };
