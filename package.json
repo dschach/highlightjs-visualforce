@@ -13,17 +13,48 @@
   },
   "author": "David Schach (https://github.com/dschach)",
   "license": "MIT",
+  "main": "dist/example.cjs",
+  "module": "dist/example.es.js",
+  "exports": {
+    ".": {
+      "import": "./dist/example.es.js",
+      "require": "./dist/example.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "keywords": [
+    "highlight.js",
+    "highlightjs",
+    "hljs",
+    "salesforce",
+    "visualforce"
+  ],
   "scripts": {
+    "build": "rollup -c",
     "precommit": "lint-staged",
     "prepare": "husky",
     "prettier": "prettier --write .",
-    "prettier:verify": "prettier --check ."
+    "prettier:verify": "prettier --check .",
+    "pretest": "npm run build",
+    "test": "mocha",
+    "test-markup": "npm test"
+  },
+  "peerDependencies": {
+    "highlight.js": "^11.11.0"
   },
   "devDependencies": {
     "@x2od/prettier-config": "^0.7.0",
+    "glob": "^15.0.14",
+    "highlight.js": "^11.11.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
-    "prettier": "^3.10.3"
+    "mocha": "^12.0.3",
+    "prettier": "^3.10.3",
+    "rollup": "^4.0.2",
+    "should": "^13.2.3"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"
