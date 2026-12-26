@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.1.1](https://github.com/dschach/highlightjs-visualforce/compare/v1.1.0...v1.1.1) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **commit-lint:** check only the text that git keeps ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **detection:** do not detect HTML with comments as Visualforce ([#11](https://github.com/dschach/highlightjs-visualforce/issues/11)) ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **detection:** do not detect Lightning component tags as Visualforce ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **detection:** recognize the tags of all standard components ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **developer-page:** show the errors of a grammar that does not load ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **grammar:** highlight entity strings, more entities, and CDATA ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **grammar:** recognize more forms of closing and self-closing tags ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **package:** allow imports of the files in dist and src ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+
+
+### ⚡ Performance Improvements
+
+* **grammar:** highlight an expression with an unclosed string quickly ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+
+
+### 👷 Continuous Integration
+
+* **release-please:** do not repeat the check of the minified files ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+* **workflow:** pin the actions and limit the token to read access ([98d66b4](https://github.com/dschach/highlightjs-visualforce/commit/98d66b4e5a376b4dd23916aabc5033d292300431))
+
 ## 1.1.0 (2026-12-26)
 
 
