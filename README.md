@@ -69,11 +69,21 @@ Markup tests for extras:
 ONLY_EXTRA=true npm run test-markup
 ```
 
-CDN file (`dist/example.min.js`):
+Minified CDN files (`dist/example.min.js` and `dist/example.es.min.js`):
 
 ```bash
 node tools/build.js -t cdn
 ```
+
+You can also make the minified files without your own Highlight.js checkout. In this repo, run:
+
+```bash
+npm run build:cdn
+```
+
+The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`. Then it runs the same CDN build on `src/` and copies the 2 files into `dist/`.
+
+To make all 5 files in `dist/` with 1 command, run `npm run build:all`.
 
 Commit the generated `dist/` files.
 
