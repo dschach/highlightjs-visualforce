@@ -1,0 +1,29 @@
+<span class="hljs-tag">&lt;<span class="hljs-name">apex:page</span>&gt;</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Action</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Api</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Asset</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Cache</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Component</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$ComponentLabel</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$CurrentPage</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$FieldSet</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Label</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$MessageChannel</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Network</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$ObjectType</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Organization</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Page</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Permission</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Profile</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$RemoteAction</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Resource</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$SControl</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Setup</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Site</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$System</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$User</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$UserRole</span>.<span class="hljs-property">Name</span>}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$currentpage</span>.<span class="hljs-property">parameters</span>.<span class="hljs-property">id</span>}</span> <span class="hljs-subst">{!<span class="hljs-variable language_">$Label</span>[<span class="hljs-string">&#x27;Late&#x27;</span>]}</span>
+  <span class="hljs-subst">{!<span class="hljs-variable language_">$Labels</span>.<span class="hljs-property">Name</span>}</span> <span class="hljs-subst">{!<span class="hljs-variable language_">$Unknown</span>.<span class="hljs-property">Name</span>}</span>
+  $User is not in an expression
+<span class="hljs-tag">&lt;/<span class="hljs-name">apex:page</span>&gt;</span>

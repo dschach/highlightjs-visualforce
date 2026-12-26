@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!-- A comment with a <b>tag</b> -->
+<html lang="en">
+  <head>
+    <title>Orders &amp; invoices</title>
+    <style>
+      .total { color: #cc0000; }
+    </style>
+    <script>
+      const total = 'none';
+    </script>
+  </head>
+  <body>
+    <input type='text' disabled value=5 />
+    <c:OrderList title="Open &lt;orders&gt;" />
+  </body>
+</html>

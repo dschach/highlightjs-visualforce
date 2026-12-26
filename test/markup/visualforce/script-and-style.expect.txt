@@ -1,0 +1,22 @@
+<span class="hljs-tag">&lt;<span class="hljs-name">apex:page</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">style</span>&gt;</span><span class="language-css">
+    <span class="hljs-selector-class">.box</span> { <span class="hljs-attribute">color</span>: </span><span class="hljs-subst">{!boxColor}</span><span class="language-css">; <span class="hljs-attribute">margin</span>: <span class="hljs-number">4px</span>; }
+    <span class="hljs-selector-class">.note</span> { <span class="hljs-attribute">background</span>: <span class="hljs-built_in">url</span>(<span class="hljs-string">&quot;</span></span><span class="hljs-subst">{!<span class="hljs-variable language_">$Resource</span>.<span class="hljs-property">background</span>}</span><span class="language-css"><span class="hljs-string">&quot;</span>); }
+  </span><span class="hljs-tag">&lt;/<span class="hljs-name">style</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span>&gt;</span><span class="language-javascript">
+    <span class="hljs-keyword">const</span> name = <span class="hljs-string">&#x27;</span></span><span class="hljs-subst">{!<span class="hljs-built_in">JSENCODE</span>(account.<span class="hljs-property">Name</span>)}</span><span class="language-javascript"><span class="hljs-string">&#x27;</span>;
+    <span class="hljs-keyword">const</span> label = <span class="hljs-string">&quot;</span></span><span class="hljs-subst">{!<span class="hljs-built_in">JSENCODE</span>(<span class="hljs-variable language_">$Label</span>.<span class="hljs-property">Late</span>)}</span><span class="language-javascript"><span class="hljs-string"> now&quot;</span>;
+    <span class="hljs-keyword">if</span> (</span><span class="hljs-subst">{!isPaid}</span><span class="language-javascript"> &amp;&amp; rows &gt; </span><span class="hljs-subst">{!rowCount}</span><span class="language-javascript">) {
+      <span class="hljs-title function_">show</span>(<span class="hljs-string">`total </span></span><span class="hljs-subst">{!total}</span><span class="language-javascript"><span class="hljs-string">`</span>); <span class="hljs-comment">// </span></span><span class="hljs-subst">{!comment}</span><span class="language-javascript">
+    }
+  </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">src</span>=<span class="hljs-string">&quot;<span class="hljs-subst">{!<span class="hljs-built_in">URLFOR</span>(<span class="hljs-variable language_">$Resource</span>.<span class="hljs-property">app</span>, <span class="hljs-string">&#x27;js/app.js&#x27;</span>)}</span>&quot;</span> /&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span> <span class="hljs-attr">title</span>=<span class="hljs-string">&quot;<span class="hljs-subst">{!<span class="hljs-variable language_">$Label</span>.<span class="hljs-property">Title</span>}</span>&quot;</span>&gt;</span>After a script with no code<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">script</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text/javascript&quot;</span>&gt;</span><span class="language-javascript">
+    <span class="hljs-variable language_">document</span>.<span class="hljs-title function_">querySelector</span>(<span class="hljs-string">&#x27;#total&#x27;</span>).<span class="hljs-property">hidden</span> = <span class="hljs-literal">true</span>;
+  </span><span class="hljs-tag">&lt;/<span class="hljs-name">script</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">style</span> <span class="hljs-attr">type</span>=<span class="hljs-string">&quot;text/css&quot;</span>&gt;</span><span class="language-css">
+    <span class="hljs-selector-id">#total</span> { <span class="hljs-attribute">margin-top</span>: -<span class="hljs-number">4px</span>; }
+  </span><span class="hljs-tag">&lt;/<span class="hljs-name">style</span>&gt;</span>
+  <span class="hljs-tag">&lt;<span class="hljs-name">p</span>&gt;</span>After the style<span class="hljs-tag">&lt;/<span class="hljs-name">p</span>&gt;</span>
+<span class="hljs-tag">&lt;/<span class="hljs-name">apex:page</span>&gt;</span>

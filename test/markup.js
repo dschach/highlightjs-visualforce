@@ -4,8 +4,13 @@ import { fileURLToPath } from 'url';
 import { globSync } from 'glob';
 import 'should';
 import hljs from 'highlight.js/lib/core';
+import css from 'highlight.js/lib/languages/css';
+import javascript from 'highlight.js/lib/languages/javascript';
 import visualforce from '../dist/visualforce.es.js';
 
+// The code in <style> and <script> needs these 2 languages.
+hljs.registerLanguage('css', css);
+hljs.registerLanguage('javascript', javascript);
 hljs.registerLanguage('visualforce', visualforce);
 
 const here = path.dirname(fileURLToPath(import.meta.url));

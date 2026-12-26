@@ -1,0 +1,10 @@
+<!-- Shows the open orders -->
+<!-- The controller loads 1 page of orders at a time -->
+<apex:page controller="OrderController" showHeader="false">
+  <!-- The page has no form, because it is read-only -->
+  <h1>Orders</h1>
+  <!-- One line for each order -->
+  <apex:repeat value="{!orders}" var="order">
+    <p class="order">{!order.Name}</p>
+  </apex:repeat>
+</apex:page>

@@ -1,0 +1,14 @@
+<apex:page controller="InvoiceController" action="{!onLoad}">
+  <apex:outputText value="{!$ObjectType.Invoice__c.label}: {!$Label.New}" rendered="{!Invoice__c.Id == null}" />
+  <apex:outputText value="{!$ObjectType[objectName].fields['Name'].Type}" rendered='{!!isPaid || total <> 1.5}' />
+  <apex:variable var="state" value="{!IF(days >= 30 && NOT(isPaid), 'It\'s late', "Open}")}" />
+  <apex:outputPanel rendered="{!isOpen &amp;&amp; rowCount &lt; 5}" />
+  <apex:repeat value="{!invoices}" var="invoice">
+    <p>Hello {!$User.FirstName}, pay {!TEXT((invoice.Total__c - 2) * 1.2 / 3 + 4 ^ 2)} &euro; {!'A' & "B"}</p>
+  </apex:repeat>
+  <apex:outputLink value="{!URLFOR(
+    $Page.Invoice,
+    null,
+    [id = invoice.Id, ready = true]
+  )}">Open {plain} text</apex:outputLink>
+</apex:page>

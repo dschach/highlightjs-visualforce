@@ -4,7 +4,7 @@ A third-party [highlight.js](https://highlightjs.org/) grammar for Salesforce [V
 
 The language name is `visualforce`, and its alias is `vf`.
 
-> **Note:** The grammar rules are still a placeholder. They do not highlight Visualforce yet.
+The grammar highlights the HTML and XML in a page, the code in `<script>` and `<style>`, and Visualforce expressions such as `{!account.Name}`. To highlight the code in `<script>` and `<style>`, also register the Highlight.js languages `javascript` and `css`.
 
 ## Usage
 
@@ -91,6 +91,27 @@ Commit the generated `dist/` files.
 
 In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/visualforce.es.js`.
 
+### Developer page
+
+To see the grammar in a browser, serve the repository folder:
+
+```bash
+python3 -m http.server 8080
+```
+
+Then open <http://localhost:8080/tools/developer.html>. Paste code into the page to see:
+
+- The highlighted code, the time it took, and the relevance of the best and second-best languages.
+- The HTML markup that Highlight.js made.
+- The scope of each span, when you click "Show/hide structure".
+- Any grammar error, because the page runs Highlight.js in debug mode.
+
+The page loads the grammar from `src/languages/visualforce.js` by default, so you do not need to build after each change. Select `dist/visualforce.min.js` in the Grammar list to test the build. The page keeps your code, language, theme, and grammar in the browser's local storage.
+
+To test your own themes, put the `.css` files in `tools/custom-themes/`.
+
+### Build without Highlight.js
+
 Self-contained ESM build (no highlight.js checkout):
 
 ```bash
@@ -102,3 +123,5 @@ That writes `dist/visualforce.es.js`, `dist/visualforce.cjs`, and the CDN build 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The HTML and XML rules come from Highlight.js, which has the BSD 3-Clause license. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
