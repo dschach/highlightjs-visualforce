@@ -1,8 +1,10 @@
-# [your grammar] - a language grammar for highlight.js
+# Visualforce - a language grammar for highlight.js
 
-Starter repository for a third-party [highlight.js](https://highlightjs.org/) grammar.
+A third-party [highlight.js](https://highlightjs.org/) grammar for Salesforce [Visualforce](https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-intro-what-is-it.html) pages and components.
 
-Rename `example` (file, folder, `package.json` `name` / `main`, and `registerLanguage` id) to your grammar.
+The language name is `visualforce`, and its alias is `vf`.
+
+> **Note:** The grammar rules are still a placeholder. They do not highlight Visualforce yet.
 
 ## Usage
 
@@ -14,7 +16,7 @@ Simply load the module after loading Highlight.js. You'll use the minified versi
 
 ```html
 <script type="text/javascript" src="/path/to/highlight.min.js"></script>
-<script type="text/javascript" src="/path/to/example.js"></script>
+<script type="text/javascript" src="/path/to/visualforce.min.js"></script>
 <script type="text/javascript">
   hljs.highlightAll();
 </script>
@@ -23,7 +25,7 @@ Simply load the module after loading Highlight.js. You'll use the minified versi
 ### Using directly from the UNPKG CDN
 
 ```html
-<script type="text/javascript" src="https://unpkg.com/highlightjs-your-grammar/dist/example.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/highlightjs-visualforce/dist/visualforce.min.js"></script>
 ```
 
 - More info: <https://unpkg.com>
@@ -36,9 +38,9 @@ CommonJS (Highlight.js v11):
 
 ```javascript
 var hljs = require("highlight.js");
-var hljsExample = require("highlightjs-grammar-template");
+var hljsVisualforce = require("highlightjs-visualforce");
 
-hljs.registerLanguage("example", hljsExample);
+hljs.registerLanguage("visualforce", hljsVisualforce);
 hljs.highlightAll();
 ```
 
@@ -46,9 +48,9 @@ ESM:
 
 ```javascript
 import hljs from "highlight.js";
-import hljsExample from "highlightjs-grammar-template";
+import hljsVisualforce from "highlightjs-visualforce";
 
-hljs.registerLanguage("example", hljsExample);
+hljs.registerLanguage("visualforce", hljsVisualforce);
 hljs.highlightAll();
 ```
 
@@ -59,7 +61,7 @@ Clone [highlight.js](https://github.com/highlightjs/highlight.js) and clone this
 ```bash
 git clone https://github.com/highlightjs/highlight.js.git
 cd highlight.js
-git clone https://github.com/highlightjs/highlightjs-grammar-template.git extra/highlightjs-grammar-template
+git clone https://github.com/dschach/highlightjs-visualforce.git extra/highlightjs-visualforce
 npm install
 ```
 
@@ -69,7 +71,7 @@ Markup tests for extras:
 ONLY_EXTRA=true npm run test-markup
 ```
 
-Minified CDN files (`dist/example.min.js` and `dist/example.es.min.js`):
+Minified CDN files (`dist/visualforce.min.js` and `dist/visualforce.es.min.js`):
 
 ```bash
 node tools/build.js -t cdn
@@ -87,7 +89,7 @@ To make all 5 files in `dist/` with 1 command, run `npm run build:all`.
 
 Commit the generated `dist/` files.
 
-In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/example.es.js`.
+In this repo, `npm test` / `npm run test-markup` installs highlight.js from npm, builds the ESM bundle, and runs markup fixtures against `dist/visualforce.es.js`.
 
 Self-contained ESM build (no highlight.js checkout):
 
@@ -95,7 +97,7 @@ Self-contained ESM build (no highlight.js checkout):
 npm run build
 ```
 
-That writes `dist/example.es.js`, `dist/example.cjs`, and the CDN build `dist/example.js` (`hljs.registerLanguage` at the bottom). Commit them.
+That writes `dist/visualforce.es.js`, `dist/visualforce.cjs`, and the CDN build `dist/visualforce.js` (`hljs.registerLanguage` at the bottom). Commit them.
 
 ## License
 

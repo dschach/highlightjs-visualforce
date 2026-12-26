@@ -20,7 +20,7 @@ jobs:
       - run: npm test
       # -I ignores the line that names the Highlight.js version, so an update of
       # Highlight.js in package-lock.json does not make this check fail.
-      - run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/example.es.js dist/example.cjs dist/example.js
+      - run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/visualforce.es.js dist/visualforce.cjs dist/visualforce.js
 
   prettier:
     runs-on: ubuntu-latest
@@ -40,12 +40,12 @@ jobs:
           repository: highlightjs/highlight.js
       - uses: actions/checkout@v4
         with:
-          path: extra/highlightjs-grammar-template
+          path: extra/highlightjs-visualforce
       - uses: actions/setup-node@v4
         with:
-          node-version-file: extra/highlightjs-grammar-template/.node-version
+          node-version-file: extra/highlightjs-visualforce/.node-version
       - run: npm ci
       - run: node tools/build.js -t cdn
       # This job builds with the newest Highlight.js. -I ignores the line that names
       # its version, so a new Highlight.js release does not make this check fail.
-      - run: git -C extra/highlightjs-grammar-template diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/example.min.js dist/example.es.min.js
+      - run: git -C extra/highlightjs-visualforce diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/visualforce.min.js dist/visualforce.es.min.js
