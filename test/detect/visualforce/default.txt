@@ -1,0 +1,14 @@
+<apex:page standardController="Account" extensions="AccountExtension" title="{!Account.Name}">
+  <apex:form>
+    <apex:pageMessages />
+    <apex:pageBlock title="{!$Label.Account_Details}">
+      <apex:pageBlockSection columns="2">
+        <apex:inputField value="{!Account.Name}" />
+        <apex:inputField value="{!Account.Phone}" rendered="{!NOT(ISBLANK(Account.Phone))}" />
+      </apex:pageBlockSection>
+      <apex:pageBlockButtons>
+        <apex:commandButton action="{!save}" value="{!$Label.Save}" />
+      </apex:pageBlockButtons>
+    </apex:pageBlock>
+  </apex:form>
+</apex:page>

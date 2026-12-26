@@ -1,0 +1,7 @@
+<apex:page controller="HomeController">
+  <apex:composition template="SiteTemplate">
+    <apex:define name="body">
+      <p class="note">Welcome &amp; enjoy</p>
+    </apex:define>
+  </apex:composition>
+</apex:page>

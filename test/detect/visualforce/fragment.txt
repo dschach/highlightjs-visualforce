@@ -1,0 +1,4 @@
+<div class="header">
+  <img src="{!URLFOR($Resource.logo)}" alt="{!$Organization.Name}" />
+  <p>Hello {!$User.FirstName}</p>
+</div>

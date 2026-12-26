@@ -30,6 +30,35 @@ var hljsVisualforce = (function () {
 			match: /&[a-z]+;|&#[0-9]+;|&#x[a-f0-9]+;/
 		};
 
+		// https://developer.salesforce.com/docs/platform/salesforce-pages-developers-guide/guide/pages-variables-global.html
+		// `$RemoteAction` is not in that list, but the JavaScript remoting pages of the guide use it.
+		const GLOBAL_VARIABLES = [
+			'Action',
+			'Api',
+			'Asset',
+			'Cache',
+			'Component',
+			'ComponentLabel',
+			'CurrentPage',
+			'FieldSet',
+			'Label',
+			'MessageChannel',
+			'Network',
+			'ObjectType',
+			'Organization',
+			'Page',
+			'Permission',
+			'Profile',
+			'RemoteAction',
+			'Resource',
+			'SControl',
+			'Setup',
+			'Site',
+			'System',
+			'User',
+			'UserRole'
+		];
+
 		/* ----------------------------------------------------------- EXPRESSIONS */
 
 		// Plan B is active: each part inside `{! }` has its own scope.
@@ -42,11 +71,19 @@ var hljsVisualforce = (function () {
 			relevance: 0
 		};
 
-		// `$Label`, `$CurrentPage`
+		// `$Label`, `$CurrentPage`. Other languages have `{!`, but not `{!$Label`.
 		const GLOBAL_VARIABLE = {
 			scope: 'variable.language',
+			match: regex.concat(/\$/, regex.either(...GLOBAL_VARIABLES), /\b/),
+			relevance: 10
+		};
+
+		// Each other name that starts with `$`, such as a new global variable that is not in the
+		// list. Minified JavaScript also has `{!$a`, so the relevance is low.
+		const OTHER_GLOBAL_VARIABLE = {
+			scope: 'variable.language',
 			match: /\$[a-z]\w*/,
-			relevance: 0
+			relevance: 1
 		};
 
 		const LITERAL = {
@@ -100,7 +137,9 @@ var hljsVisualforce = (function () {
 				EXPRESSION_STRING,
 				// ENTITY and NUMBER must be before OPERATOR, because they can start with `&` or `-`.
 				ENTITY,
+				// GLOBAL_VARIABLE must be first, because the other rule also matches its names.
 				GLOBAL_VARIABLE,
+				OTHER_GLOBAL_VARIABLE,
 				LITERAL,
 				FUNCTION_CALL,
 				PROPERTY,
@@ -113,7 +152,10 @@ var hljsVisualforce = (function () {
 
 		/* ---------------------------------------------------------- DECLARATIONS */
 
-		const COMMENT = hljs.COMMENT(/<!--/, /--!?>/);
+		// The relevance is the same as in the xml grammar of Highlight.js 11.13. Without it, a
+		// page with comments is detected as xml. Later versions of xml.js use the default of 1:
+		// when they are released, remove the value here.
+		const COMMENT = hljs.COMMENT(/<!--/, /--!?>/, { relevance: 10 });
 
 		const CDATA = {
 			begin: /<!\[CDATA\[/,
@@ -234,6 +276,9 @@ var hljsVisualforce = (function () {
 			]
 		};
 
+		// `<apex:page>`. Only Visualforce has the prefix `apex`.
+		const APEX_TAG = hljs.inherit(OPEN_TAG, { begin: /<(?=apex:[a-z])/, relevance: 10 });
+
 		const CLOSE_TAG = {
 			scope: 'tag',
 			begin: regex.concat(/<\//, regex.lookahead(regex.concat(TAG_NAME_RE, />/))),
@@ -246,6 +291,7 @@ var hljsVisualforce = (function () {
 		return {
 			name: 'Visualforce',
 			aliases: ['vf'],
+			supersetOf: 'xml', // xml wins when both have the same relevance
 			case_insensitive: true,
 			unicodeRegex: true,
 			contains: [
@@ -256,9 +302,10 @@ var hljsVisualforce = (function () {
 				DECLARATION,
 				XML_DECLARATION,
 				PROCESSING_INSTRUCTION,
-				// These 2 rules must be before OPEN_TAG, which also matches their tags.
+				// These 3 rules must be before OPEN_TAG, which also matches their tags.
 				STYLE_TAG,
 				SCRIPT_TAG,
+				APEX_TAG,
 				OPEN_TAG,
 				CLOSE_TAG
 			]
