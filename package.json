@@ -52,7 +52,7 @@
     "highlight.js": "^11.11.0"
   },
   "devDependencies": {
-    "@x2od/prettier-config": "^0.7.0",
+    "@x2od/prettier-config": "^0.9.1",
     "glob": "^15.0.16",
     "highlight.js": "^11.13.0",
     "husky": "^9.1.7",
