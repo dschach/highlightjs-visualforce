@@ -1,5 +1,4 @@
-/*! `visualforce` grammar built and tested with Highlight.js 11.13.0 */
-
+/*! `visualforce` grammar compiled for Highlight.js 11.13.0 */
 /*
 Language: Visualforce
 Description: Markup of Salesforce Visualforce pages and components.

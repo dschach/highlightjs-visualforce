@@ -24,7 +24,7 @@ jobs:
       - run: npm test
       # -I ignores the line that names the Highlight.js version, so an update of
       # Highlight.js in package-lock.json does not make this check fail.
-      - run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/visualforce.es.js dist/visualforce.cjs dist/visualforce.js
+      - run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   prettier:
     runs-on: ubuntu-latest
@@ -36,6 +36,14 @@ jobs:
       - run: npm ci
       - run: npm run prettier:verify
 
+  # The minified files in dist/ must be the same as the files of the Highlight.js CDN
+  # build. This job puts this repository in the extra/ folder of a Highlight.js checkout,
+  # runs that build, and fails if the committed files differ from what it makes.
+  #
+  # It uses the newest commit of the branch 11-stable, because the main branch of
+  # Highlight.js removed tools/build.js. If the job fails after an update of
+  # rollup.config.mjs, rollup, or terser, compare the terser options with
+  # tools/build_config.js there.
   extra-build:
     runs-on: ubuntu-latest
     steps:
@@ -51,7 +59,6 @@ jobs:
           node-version-file: extra/highlightjs-visualforce/.node-version
       - run: npm ci
       - run: node tools/build.js -t cdn
-      # This job builds with the newest commit of the Highlight.js branch 11-stable,
-      # because the main branch removed tools/build.js. -I ignores the line that names
-      # its version, so a new Highlight.js release does not make this check fail.
+      # -I ignores the line that names the Highlight.js version, so a new release does not
+      # make this check fail.
       - run: git -C extra/highlightjs-visualforce diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/visualforce.min.js dist/visualforce.es.min.js

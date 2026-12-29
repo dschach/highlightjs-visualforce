@@ -415,7 +415,7 @@
 						const script = document.createElement("script");
 						script.src = "../dist/visualforce.min.js?" + Date.now();
 						script.onload = resolve;
-						script.onerror = () => reject(new Error('Could not load dist/visualforce.min.js. Run "npm run build:cdn" first.'));
+						script.onerror = () => reject(new Error('Could not load dist/visualforce.min.js. Run "npm run build" first.'));
 						document.head.append(script);
 					});
 				} else {
