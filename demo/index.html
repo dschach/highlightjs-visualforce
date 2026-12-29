@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Visualforce for Highlight.js: demo</title>
+		<link id="theme" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/github.min.css" />
+		<style>
+			:root {
+				color-scheme: light dark;
+				font-family: system-ui, sans-serif;
+			}
+			body {
+				margin: 0 auto;
+				max-width: 64rem;
+				padding: 1.5rem;
+			}
+			header {
+				align-items: baseline;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1rem;
+				justify-content: space-between;
+			}
+			h1 {
+				font-size: 1.5rem;
+				margin: 0;
+			}
+			h2 {
+				font-size: 1.125rem;
+				margin: 2rem 0 0.5rem;
+			}
+			label {
+				font-size: 0.875rem;
+			}
+			pre {
+				margin: 0;
+			}
+			pre code.hljs,
+			textarea {
+				border: 1px solid #8884;
+				border-radius: 6px;
+				box-sizing: border-box;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 0.8125rem;
+				line-height: 1.5;
+				padding: 1rem;
+				tab-size: 4;
+			}
+			textarea {
+				height: 12rem;
+				margin-bottom: 0.5rem;
+				resize: vertical;
+				width: 100%;
+			}
+			#status {
+				font-size: 0.875rem;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Visualforce for Highlight.js</h1>
+			<label>
+				Theme
+				<select id="theme-picker">
+					<option value="github">GitHub</option>
+					<option value="github-dark">GitHub Dark</option>
+					<option value="vs">Visual Studio</option>
+					<option value="atom-one-dark">Atom One Dark</option>
+					<option value="monokai-sublime">Monokai Sublime</option>
+					<option value="stackoverflow-light">Stack Overflow Light</option>
+				</select>
+			</label>
+		</header>
+
+		<p id="status">Loading...</p>
+
+		<h2>Sample page</h2>
+		<pre><code class="language-visualforce">&lt;apex:page standardController="Invoice__c" extensions="InvoiceExtension" title="{!Invoice__c.Name}"&gt;
+  &lt;!-- Shows an invoice and its lines --&gt;
+  &lt;apex:stylesheet value="{!URLFOR($Resource.InvoiceAssets, 'css/invoice.css')}" /&gt;
+  &lt;style&gt;
+    .total { color: {!totalColor}; font-weight: bold; }
+  &lt;/style&gt;
+
+  &lt;h1&gt;{!$Label.Invoice_Title}: {!Invoice__c.Name}&lt;/h1&gt;
+  &lt;p&gt;Hello {!$User.FirstName} &amp;amp; team,&amp;nbsp;you have {!lineCount} lines.&lt;/p&gt;
+
+  &lt;apex:form id="invoiceForm"&gt;
+    &lt;apex:pageMessages /&gt;
+    &lt;apex:pageBlock title="Lines" rendered="{!AND(lineCount &gt; 0, NOT(isPaid))}"&gt;
+      &lt;apex:pageBlockTable value="{!lines}" var="line"&gt;
+        &lt;apex:column value="{!line.Product__c}" /&gt;
+        &lt;apex:column headerValue="Price" value="{!ROUND(line.Price__c * 1.1, 2)}" /&gt;
+      &lt;/apex:pageBlockTable&gt;
+      &lt;apex:pageBlockButtons&gt;
+        &lt;apex:commandButton action="{!save}" value="{!$Label.Save}" reRender="invoiceForm" /&gt;
+      &lt;/apex:pageBlockButtons&gt;
+    &lt;/apex:pageBlock&gt;
+
+    &lt;apex:outputText styleClass="total" value="{!IF(total &gt;= 1000 || isPaid == true, 'No payment due', TEXT(total))}" /&gt;
+  &lt;/apex:form&gt;
+
+  &lt;script&gt;
+    const invoiceId = "{!JSENCODE(Invoice__c.Id)}";
+    function openInvoice() {
+      window.location.href = "{!URLFOR($Action.Invoice__c.View, Invoice__c.Id)}";
+    }
+  &lt;/script&gt;
+&lt;/apex:page&gt;</code></pre>
+
+		<h2>Try your own Visualforce</h2>
+		<textarea id="editor" spellcheck="false" aria-label="Visualforce to highlight">
+&lt;messaging:emailTemplate subject="Your order" recipientType="Contact" relatedToType="Order"&gt;
+  &lt;messaging:htmlEmailBody&gt;
+    &lt;p&gt;Dear {!recipient.Name},&lt;/p&gt;
+    &lt;p&gt;Your order {!relatedTo.OrderNumber} is ready.&lt;/p&gt;
+  &lt;/messaging:htmlEmailBody&gt;
+&lt;/messaging:emailTemplate&gt;</textarea>
+		<pre><code id="preview" class="hljs language-visualforce"></code></pre>
+
+		<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js"></script>
+		<script src="../dist/visualforce.min.js"></script>
+		<script>
+			const status = document.getElementById("status");
+			const editor = document.getElementById("editor");
+			const preview = document.getElementById("preview");
+			const themePicker = document.getElementById("theme-picker");
+
+			hljs.highlightAll();
+
+			const language = hljs.getLanguage("visualforce");
+			status.textContent =
+				language ?
+					`Highlight.js ${hljs.versionString} with the ${language.name} grammar from dist/visualforce.min.js.`
+				:	'The Visualforce grammar did not load. Run "npm run build" to create dist/visualforce.min.js.';
+
+			function renderPreview() {
+				preview.innerHTML = hljs.highlight(editor.value, {
+					language: "visualforce"
+				}).value;
+			}
+			editor.addEventListener("input", renderPreview);
+			renderPreview();
+
+			themePicker.addEventListener("change", () => {
+				document.getElementById("theme").href = `https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/${themePicker.value}.min.css`;
+			});
+		</script>
+	</body>
+</html>
