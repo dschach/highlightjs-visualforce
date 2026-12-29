@@ -3,9 +3,9 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { globSync } from 'glob';
 import 'should';
-import hljs from 'highlight.js/lib/core';
-import css from 'highlight.js/lib/languages/css';
-import javascript from 'highlight.js/lib/languages/javascript';
+import hljs from '@highlightjs/cdn-assets/es/core.min.js';
+import css from '@highlightjs/cdn-assets/es/languages/css.min.js';
+import javascript from '@highlightjs/cdn-assets/es/languages/javascript.min.js';
 import visualforce from '../dist/visualforce.es.js';
 
 // The code in <style> and <script> needs these 2 languages.
