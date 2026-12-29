@@ -128,7 +128,7 @@ Detection is not certain for short code, or for a page with almost no Visualforc
 
 ## Highlight scopes
 
-The grammar uses only standard Highlight.js scopes, so each [Highlight.js theme](https://highlightjs.org/demo) works without changes.
+The grammar uses only standard Highlight.js scopes, so each [Highlight.js theme](https://highlightjs.org/demo) works without changes. The demo page lets you compare 6 themes.
 
 | Visualforce                                                         | Scope               |
 | ------------------------------------------------------------------- | ------------------- |
@@ -202,7 +202,9 @@ The command prints the address of the developer page, <http://localhost:8080/too
 
 You can select a theme and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change. The source file is the default, so you do not need to build after each change. The themes come from `tools/custom-themes` and the installed `@highlightjs/cdn-assets` package. The page always uses the language in the Language list, and does not detect the language. It keeps your code, language, theme, and grammar in the browser's local storage.
 
-To test your own themes, put the `.css` files in `tools/custom-themes`.
+To test your own themes, put the `.css` files in `tools/custom-themes`. The theme `monokai-apex` in that folder is a copy of the [highlightjs-apex](https://github.com/highlightjs/highlightjs-apex) theme.
+
+The demo page is at <http://localhost:8080/demo/>. It loads `dist/visualforce.min.js`.
 
 ### Format
 
@@ -235,6 +237,7 @@ After a push to `main`, Release Please opens or updates a release pull request w
 | `test/markup/visualforce`      | Markup tests                                                     | No                 |
 | `test/detect/visualforce`      | Language detection tests                                         | No                 |
 | `rollup.config.mjs`            | Build settings                                                   | No                 |
+| `demo/index.html`              | Demo page                                                        | No                 |
 | `tools/developer.html`         | Developer page                                                   | No                 |
 | `tools/custom-themes`          | Your own themes for the developer page                           | No                 |
 
