@@ -42,6 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: highlightjs/highlight.js
+          ref: 11-stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: extra/highlightjs-visualforce
@@ -50,6 +51,7 @@ jobs:
           node-version-file: extra/highlightjs-visualforce/.node-version
       - run: npm ci
       - run: node tools/build.js -t cdn
-      # This job builds with the newest Highlight.js. -I ignores the line that names
+      # This job builds with the newest commit of the Highlight.js branch 11-stable,
+      # because the main branch removed tools/build.js. -I ignores the line that names
       # its version, so a new Highlight.js release does not make this check fail.
       - run: git -C extra/highlightjs-visualforce diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/visualforce.min.js dist/visualforce.es.min.js
