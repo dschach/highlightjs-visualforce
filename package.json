@@ -25,6 +25,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "CHANGELOG.md",
     "THIRD-PARTY-NOTICES.md",
     "dist",
     "src"
@@ -44,11 +45,10 @@
     "prettier:verify": "prettier --check .",
     "preview": "echo Developer page: http://localhost:8080/tools/developer.html && python3 -m http.server 8080",
     "pretest": "npm run build",
-    "test": "mocha",
-    "test-markup": "npm test"
+    "test": "mocha"
   },
   "dependencies": {
-    "@highlightjs/cdn-assets": "^11.13.0"
+    "@highlightjs/cdn-assets": "^11.11.1"
   },
   "devDependencies": {
     "@x2od/prettier-config": "^0.9.1",

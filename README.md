@@ -25,9 +25,31 @@ The language name is `visualforce`, and its alias is `vf`.
 
 ## Requirements
 
-- Highlight.js 11.11.0 or later.
+- Highlight.js 11, from version 11.11.0. See [Highlight.js compatibility](#highlightjs-compatibility).
 - The Highlight.js languages `javascript` and `css`, to highlight the code in `<script>` and `<style>` tags. The standard Highlight.js builds include both. Without them, that code has no color, and the rest of the page works.
 - A JavaScript engine with regular expression lookbehind. Safari supports lookbehind from version 16.4.
+
+## Highlight.js compatibility
+
+| `highlightjs-visualforce` | Highlight.js |
+| ------------------------- | ------------ |
+| Version 1                 | Version 11   |
+
+Version 2 of `highlightjs-visualforce` will be compatible with version 12 of Highlight.js, when version 12 is released.
+
+### Prepare for Highlight.js 12
+
+Highlight.js 12 will remove language auto-detection. `highlightAuto` will no longer exist, and `highlightAll` will not highlight a block that has no language. You can make these changes now, because they also work with version 11:
+
+- Add the language to each code block: `<pre><code class="language-visualforce">`. The short name `language-vf` also works.
+- Replace `hljs.highlightAuto(code)` with `hljs.highlight(code, { language: "visualforce" })`.
+
+If every block without a language on your page is Visualforce, set the language before you highlight:
+
+```js
+document.querySelectorAll("pre:not([class]) > code:not([class])").forEach((block) => block.classList.add("language-visualforce"));
+hljs.highlightAll();
+```
 
 ## Installation
 
@@ -120,6 +142,8 @@ If you also use the language `xml` and automatic detection, register `xml` befor
 
 ## Automatic detection
 
+This section applies to Highlight.js 11 only, because [Highlight.js 12 will remove automatic detection](#prepare-for-highlightjs-12).
+
 When a code block does not name its language, Highlight.js selects the language that fits best. The tags of the standard components, such as `<apex:page>` and `<messaging:emailTemplate>`, and the global variables, such as `$Label`, are the strongest signs of Visualforce.
 
 Some languages look like Visualforce, because they also have tags or expressions in braces. The grammar does not match PHP, JSP, ERB, Laravel Blade, and Agent Script code in automatic detection, and it does not match Aura code with `<aura:` or `<lightning:` tags.
@@ -182,7 +206,7 @@ npm test
 The command builds `dist` first, and then runs the tests:
 
 - The `dist` tests check that the first line of each file names the Highlight.js version, and that strict mode is on.
-- The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file.
+- The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file. They run against the source file and against each file in `dist`.
 - The detection tests check that Highlight.js detects the samples in `test/detect/visualforce` as Visualforce, and that it does not detect samples of other languages as Visualforce.
 
 ### Preview
@@ -215,14 +239,12 @@ npm run prettier:verify
 npm run prettier
 ```
 
-### Commits and releases
+### Commits
 
 `npm install` sets up the Husky git hooks:
 
 - The `commit-msg` hook runs `scripts/lint-commit-msg.cjs`. Each commit title must be a Conventional Commit with a scope, such as `fix(grammar): end a string at a line break`.
 - The `pre-commit` hook runs lint-staged, which formats the staged files with Prettier.
-
-After a push to `main`, Release Please opens or updates a release pull request with the next version and the new `CHANGELOG.md` entries. When that pull request merges, Release Please tags the version and publishes a GitHub release. The same workflow then tests the released commit and stages the package on npm. A maintainer approves the staged version on npm before it is public. Renovate opens version updates.
 
 ### Files
 
