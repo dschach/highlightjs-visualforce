@@ -48,7 +48,7 @@
     "test": "mocha"
   },
   "dependencies": {
-    "@highlightjs/cdn-assets": "^11.13.0"
+    "@highlightjs/cdn-assets": "^11.11.1"
   },
   "devDependencies": {
     "@x2od/prettier-config": "^0.9.1",
