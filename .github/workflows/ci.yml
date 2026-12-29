@@ -12,14 +12,25 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request cancels the run in progress. A push to main
+# gets a group of its own, keyed on the commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
   test:
+    # The release pull request changes only the version and the changelog. A fork
+    # can use the same branch name, so the branch must be in this repository.
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
+          cache: npm
       - run: npm ci
       - run: npm test
       # -I ignores the line that names the Highlight.js version, so an update of
@@ -28,11 +39,13 @@ jobs:
 
   prettier:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
+          cache: npm
       - run: npm ci
       - run: npm run prettier:verify
 
@@ -45,7 +58,9 @@ jobs:
   # rollup.config.mjs, rollup, or terser, compare the terser options with
   # tools/build_config.js there.
   extra-build:
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,6 +72,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: extra/highlightjs-visualforce/.node-version
+          cache: npm
       - run: npm ci
       - run: node tools/build.js -t cdn
       # -I ignores the line that names the Highlight.js version, so a new release does not
