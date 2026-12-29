@@ -1,5 +1,52 @@
 # Changelog
 
+## [1.68.0](https://github.com/dschach/highlightjs-visualforce/compare/v1.1.1...v1.68.0) (2026-12-29)
+
+
+### 🔧 Miscellaneous Chores
+
+* **developer:** list all themes and remove auto-detection from the developer page ([#26](https://github.com/dschach/highlightjs-visualforce/issues/26)) ([3a01b3c](https://github.com/dschach/highlightjs-visualforce/commit/3a01b3c51d19038e0f6e355fc4789019da999746))
+* **gitattributes:** keep the line endings of the test samples ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **husky:** stop a commit when the npm packages are missing ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **node:** update dependency node from v24.24.0 to v26.15.1 ([#21](https://github.com/dschach/highlightjs-visualforce/issues/21)) ([d5b7155](https://github.com/dschach/highlightjs-visualforce/commit/d5b71559f688afa5ead803f1c439e3c295a30237))
+* **package:** remove a test script that nothing uses ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **release:** release as 1.68.0 ([#30](https://github.com/dschach/highlightjs-visualforce/issues/30)) ([c932cd7](https://github.com/dschach/highlightjs-visualforce/commit/c932cd7a83f721a781e81ad7138224d4dd96d6c4))
+
+
+### 🐛 Bug Fixes
+
+* **cdn-assets:** accept version 11.11.1 of the Highlight.js assets ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+
+
+### 🏗️ Build System
+
+* **@x2od/prettier-config:** update devDependency @x2od/prettier-config from 0.7.0 to 0.9.1 ([#19](https://github.com/dschach/highlightjs-visualforce/issues/19)) ([df4e17f](https://github.com/dschach/highlightjs-visualforce/commit/df4e17f981b377f6c5897a21e27a65dc9c40aa8f))
+* **cdn-assets:** replace the highlight.js peer dependency with the CDN assets package ([#24](https://github.com/dschach/highlightjs-visualforce/issues/24)) ([0ef90da](https://github.com/dschach/highlightjs-visualforce/commit/0ef90da3a5aad54344e3305c7927bfad04beddf6))
+* **glob:** update devDependency glob from 15.0.14 to 15.0.16 ([#15](https://github.com/dschach/highlightjs-visualforce/issues/15)) ([f724888](https://github.com/dschach/highlightjs-visualforce/commit/f724888ee4de7b09e5db64a4b3921ff0c011e73d))
+* **glob:** update devDependency glob from 15.0.16 to 15.0.19 ([#22](https://github.com/dschach/highlightjs-visualforce/issues/22)) ([5cde3da](https://github.com/dschach/highlightjs-visualforce/commit/5cde3dafc813575086dc8259fb7af526d4e6b5d2))
+* **highlight.js:** make the minified files with the 11-stable branch ([#23](https://github.com/dschach/highlightjs-visualforce/issues/23)) ([ed85402](https://github.com/dschach/highlightjs-visualforce/commit/ed854023087076895742fc2b56d109f9c790be8f))
+* **highlight.js:** update devDependency highlight.js from 11.11.1 to 11.13.0 ([#16](https://github.com/dschach/highlightjs-visualforce/issues/16)) ([9060c0a](https://github.com/dschach/highlightjs-visualforce/commit/9060c0a121698b8145f1b5cb11df0c202f230d9b))
+* **package:** add the changelog to the npm package ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **rollup:** build all 5 files with Rollup and terser ([#25](https://github.com/dschach/highlightjs-visualforce/issues/25)) ([d74b393](https://github.com/dschach/highlightjs-visualforce/commit/d74b393a009256f1c35484ad8e9e2ea9a5a97a63))
+* **rollup:** update devDependency rollup from 4.0.2 to 4.71.1 ([#18](https://github.com/dschach/highlightjs-visualforce/issues/18)) ([616e277](https://github.com/dschach/highlightjs-visualforce/commit/616e277136ca7f022455e4e086bab3d997c3d371))
+* **rollup:** update devDependency rollup from 4.71.1 to 5.2.1 ([#20](https://github.com/dschach/highlightjs-visualforce/issues/20)) ([409c839](https://github.com/dschach/highlightjs-visualforce/commit/409c839674f4822cfb0c8eaf6056732454f25c91))
+
+
+### 👷 Continuous Integration
+
+* **dependabot:** open security updates with the package name in the title ([#29](https://github.com/dschach/highlightjs-visualforce/issues/29)) ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **github-actions:** limit the run time and cancel old runs ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **renovate:** get minor, patch, and digest updates for GitHub Actions ([#13](https://github.com/dschach/highlightjs-visualforce/issues/13)) ([53dc09c](https://github.com/dschach/highlightjs-visualforce/commit/53dc09cd1c06bf918e3d0027e93f3c6854c9f540))
+* **renovate:** keep the lowest version of the Highlight.js assets ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+* **renovate:** pin new actions to a commit ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+
+
+### 📝 Documentation
+
+* **demo:** add a demo page, a contributing guide, and the Monokai Apex theme ([#28](https://github.com/dschach/highlightjs-visualforce/issues/28)) ([f855bcd](https://github.com/dschach/highlightjs-visualforce/commit/f855bcd74af118230e0d5b201cb33bc9e1d121f0))
+* **readme:** put the work instructions in the README ([#27](https://github.com/dschach/highlightjs-visualforce/issues/27)) ([cf19f8e](https://github.com/dschach/highlightjs-visualforce/commit/cf19f8e26f1824cbd86f4f46f2a1903540c8e555))
+* **readme:** say how to prepare for Highlight.js 12 ([111e87d](https://github.com/dschach/highlightjs-visualforce/commit/111e87d05e2e8796144ddd9508f7a07378d42e2d))
+
 ## [1.1.1](https://github.com/dschach/highlightjs-visualforce/compare/v1.1.0...v1.1.1) (2026-12-26)
 
 
