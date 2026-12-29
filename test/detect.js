@@ -2,12 +2,22 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import 'should';
-import hljs from 'highlight.js';
-import xml from 'highlight.js/lib/languages/xml';
+import hljsCore from '@highlightjs/cdn-assets/es/core.min.js';
+import xml from '@highlightjs/cdn-assets/es/languages/xml.min.js';
 import visualforce from '../dist/visualforce.es.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const samples = path.join(here, 'detect/visualforce');
+
+// The tests use the published browser build of Highlight.js. It has no bundle with all
+// languages, so register each one.
+const hljs = hljsCore.newInstance();
+const languageDir = new URL('.', import.meta.resolve('@highlightjs/cdn-assets/es/languages/xml.min.js'));
+for (const file of fs.readdirSync(languageDir).sort()) {
+	if (!file.endsWith('.min.js')) continue;
+	const { default: grammar } = await import(new URL(file, languageDir));
+	hljs.registerLanguage(file.replace('.min.js', ''), grammar);
+}
 
 // These samples look like Visualforce, but they are not. When the samples with a comment
 // fail after an update of Highlight.js, see the relevance of COMMENT in the grammar.
@@ -96,7 +106,7 @@ describe('automatic detection', () => {
 	// The comments in xml.js have a relevance of 10 in Highlight.js 11.13, and 1 in later versions.
 	[10, 1].forEach((relevance) => {
 		it(`should use the comment relevance of xml when it is ${relevance}`, () => {
-			const other = hljs.newInstance();
+			const other = hljsCore.newInstance();
 			other.registerLanguage('xml', (api) => {
 				const language = xml(api);
 				language.contains.find((mode) => String(mode.begin) === '/<!--/').relevance = relevance;
