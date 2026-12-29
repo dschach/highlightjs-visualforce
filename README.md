@@ -44,8 +44,8 @@ A web page can also load the files from a CDN, with no installation.
 Load this grammar after Highlight.js. The file in `dist` registers itself when it loads.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/styles/github.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/github.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/visualforce.min.js"></script>
 <script>
   hljs.highlightAll();
@@ -73,7 +73,7 @@ The same files are on [UNPKG](https://unpkg.com):
 
 ```html
 <script type="module">
-  import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/es/highlight.min.js";
+  import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/es/highlight.min.js";
   import visualforce from "https://cdn.jsdelivr.net/npm/highlightjs-visualforce/dist/visualforce.es.min.js";
 
   hljs.registerLanguage("visualforce", visualforce);
@@ -149,23 +149,19 @@ The grammar uses only standard Highlight.js scopes, so each [Highlight.js theme]
 
 The code in `<script>` and `<style>` tags has the scopes of the JavaScript and CSS grammars.
 
-## Development
+## Work on this repository
 
-The CI jobs use the Node.js version in `.node-version`.
+### Set up
+
+You need Node.js 22.22.1 or later, because lint-staged 17 needs that version, and Python 3 for the preview. The CI jobs use the version in `.node-version`. We recommend nvm to manage more than one Node.js version.
 
 ```bash
+git clone https://github.com/dschach/highlightjs-visualforce.git
+cd highlightjs-visualforce
 npm install
 ```
 
-```bash
-npm test
-```
-
-`npm test` builds the 5 files in `dist`, and then runs the tests:
-
-- The `dist` tests check that the first line of each file names the Highlight.js version, and that strict mode is on.
-- The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file.
-- The detection tests check that Highlight.js detects the samples in `test/detect/visualforce` as Visualforce, and that it does not detect samples of other languages as Visualforce.
+The build and the tests use only the npm dependencies. You do not need a copy of the [Highlight.js](https://github.com/highlightjs/highlight.js) repository.
 
 ### Build
 
@@ -175,22 +171,23 @@ npm run build
 
 This uses Rollup and terser (`rollup.config.mjs`) to make the 5 files in `dist` from `src/languages/visualforce.js`. The first line of each file names the Highlight.js version that it was built with. The files are committed, and CI checks that they match the source. After a change to the grammar, build them again and commit them.
 
-The build uses only the npm dependencies. You do not need a copy of the Highlight.js repository. The 2 minified files, `dist/visualforce.min.js` and `dist/visualforce.es.min.js`, are the same as the files that the Highlight.js CDN build makes. The `extra-build` job in `.github/workflows/ci.yml` checks this.
+The 2 minified files, `dist/visualforce.min.js` and `dist/visualforce.es.min.js`, are the same as the files that the Highlight.js CDN build makes. The `extra-build` job in `.github/workflows/ci.yml` checks this.
 
-To run the Highlight.js markup tests for this grammar, clone this repository into the `extra` folder of a Highlight.js checkout:
+### Test
 
 ```bash
-git clone https://github.com/highlightjs/highlight.js.git
-cd highlight.js
-git clone https://github.com/dschach/highlightjs-visualforce.git extra/highlightjs-visualforce
-npm install
-npm run build
-ONLY_EXTRA=true npm run test-markup
+npm test
 ```
 
-### Developer page
+The command builds `dist` first, and then runs the tests:
 
-To see the grammar in a browser, start a web server in this folder. This needs Python 3:
+- The `dist` tests check that the first line of each file names the Highlight.js version, and that strict mode is on.
+- The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file.
+- The detection tests check that Highlight.js detects the samples in `test/detect/visualforce` as Visualforce, and that it does not detect samples of other languages as Visualforce.
+
+### Preview
+
+To see the grammar in a browser, start a web server in this folder:
 
 ```bash
 npm run preview
@@ -207,6 +204,15 @@ You can select a theme and the grammar: the source file, the built file, or the 
 
 To test your own themes, put the `.css` files in `tools/custom-themes`.
 
+### Format
+
+CI runs the first command. The second command fixes the format.
+
+```bash
+npm run prettier:verify
+npm run prettier
+```
+
 ### Commits and releases
 
 `npm install` sets up the Husky git hooks:
@@ -214,7 +220,7 @@ To test your own themes, put the `.css` files in `tools/custom-themes`.
 - The `commit-msg` hook runs `scripts/lint-commit-msg.cjs`. Each commit title must be a Conventional Commit with a scope, such as `fix(grammar): end a string at a line break`.
 - The `pre-commit` hook runs lint-staged, which formats the staged files with Prettier.
 
-After a push to `main`, Release Please opens or updates a release pull request with the next version and the new `CHANGELOG.md` entries. When that pull request merges, Release Please tags the version and publishes a GitHub release. The same workflow then tests the released commit and stages the package on npm. A maintainer approves the staged version on npm before it is public.
+After a push to `main`, Release Please opens or updates a release pull request with the next version and the new `CHANGELOG.md` entries. When that pull request merges, Release Please tags the version and publishes a GitHub release. The same workflow then tests the released commit and stages the package on npm. A maintainer approves the staged version on npm before it is public. Renovate opens version updates.
 
 ### Files
 
@@ -228,7 +234,9 @@ After a push to `main`, Release Please opens or updates a release pull request w
 | `dist/visualforce.cjs`         | CommonJS build, which `require("highlightjs-visualforce")` loads | Yes                |
 | `test/markup/visualforce`      | Markup tests                                                     | No                 |
 | `test/detect/visualforce`      | Language detection tests                                         | No                 |
+| `rollup.config.mjs`            | Build settings                                                   | No                 |
 | `tools/developer.html`         | Developer page                                                   | No                 |
+| `tools/custom-themes`          | Your own themes for the developer page                           | No                 |
 
 ## Related grammars
 
