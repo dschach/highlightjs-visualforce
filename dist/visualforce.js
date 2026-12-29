@@ -1,7 +1,6 @@
-/*! `visualforce` grammar built and tested with Highlight.js 11.13.0 */
-
+/*! `visualforce` grammar compiled for Highlight.js 11.13.0 */
+"use strict";
 var hljsVisualforce = (function () {
-	'use strict';
 
 	/*
 	Language: Visualforce
@@ -400,4 +399,4 @@ var hljsVisualforce = (function () {
 	return visualforce;
 
 })();
-hljs.registerLanguage("visualforce", hljsVisualforce);
+hljs.registerLanguage('visualforce', hljsVisualforce);

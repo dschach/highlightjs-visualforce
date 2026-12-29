@@ -73,11 +73,11 @@ jobs:
         run: npm test
 
       # -I ignores the line that names the Highlight.js version. The `extra-build` job in
-      # ci.yml checks the minified files on each pull request. That check is not repeated
-      # here, because it builds with the newest Highlight.js: a change in Highlight.js could
-      # then stop the release after its tag exists.
-      - name: "Check that the readable files match the source"
-        run: git diff --exit-code -I'built and tested with Highlight\.js [^ ]* \*/$' -- dist/
+      # ci.yml compares the minified files with the Highlight.js build on each pull request.
+      # That check is not repeated here, because it builds with the newest Highlight.js: a
+      # change in Highlight.js could then stop the release after its tag exists.
+      - name: "Check that dist/ matches the source"
+        run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   # This job publishes the committed files. It installs no dependencies and runs no
   # package scripts, so no other code can use the npm identity.

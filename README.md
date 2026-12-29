@@ -161,20 +161,21 @@ npm install
 npm test
 ```
 
-`npm test` builds the 3 readable files in `dist`, and then runs the tests:
+`npm test` builds the 5 files in `dist`, and then runs the tests:
 
+- The `dist` tests check that the first line of each file names the Highlight.js version, and that strict mode is on.
 - The markup tests compare the highlighted output of each file in `test/markup/visualforce` with its `.expect.txt` file.
 - The detection tests check that Highlight.js detects the samples in `test/detect/visualforce` as Visualforce, and that it does not detect samples of other languages as Visualforce.
 
-### Build the minified files
-
-The 2 minified files come from the Highlight.js CDN build. `npm run build` does not make them. After a change to the grammar, make all 5 files in `dist`, and commit them:
+### Build
 
 ```bash
-npm run build:all
+npm run build
 ```
 
-To make only the minified files, run `npm run build:cdn`. The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`. Then it runs the CDN build on `src` and copies the 2 files into `dist`. The `extra-build` job in `.github/workflows/ci.yml` runs the same build, and fails if the committed files differ from it.
+This uses Rollup and terser (`rollup.config.mjs`) to make the 5 files in `dist` from `src/languages/visualforce.js`. The first line of each file names the Highlight.js version that it was built with. The files are committed, and CI checks that they match the source. After a change to the grammar, build them again and commit them.
+
+The build uses only the npm dependencies. You do not need a copy of the Highlight.js repository. The 2 minified files, `dist/visualforce.min.js` and `dist/visualforce.es.min.js`, are the same as the files that the Highlight.js CDN build makes. The `extra-build` job in `.github/workflows/ci.yml` checks this.
 
 To run the Highlight.js markup tests for this grammar, clone this repository into the `extra` folder of a Highlight.js checkout:
 
