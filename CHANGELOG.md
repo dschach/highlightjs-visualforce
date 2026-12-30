@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.68.1](https://github.com/dschach/highlightjs-visualforce/compare/v1.68.0...v1.68.1) (2026-12-30)
+
+
+### 🔧 Miscellaneous Chores
+
+* **developer:** remove the copies of the Apex themes ([#34](https://github.com/dschach/highlightjs-visualforce/issues/34)) ([2a87c95](https://github.com/dschach/highlightjs-visualforce/commit/2a87c95f73509f14b1b928cda65d06f33d27d7d3))
+
+
+### 🏗️ Build System
+
+* **glob:** update devDependency glob from 15.0.19 to 15.0.20 ([#31](https://github.com/dschach/highlightjs-visualforce/issues/31)) ([b4c2011](https://github.com/dschach/highlightjs-visualforce/commit/b4c201111b78fc8821f30f76e63ef0b63f33b868))
+
 ## [1.68.0](https://github.com/dschach/highlightjs-visualforce/compare/v1.1.1...v1.68.0) (2026-12-29)
 
 
