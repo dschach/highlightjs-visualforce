@@ -226,7 +226,7 @@ The command prints the address of the developer page, <http://localhost:8080/too
 
 You can select a theme and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change. The source file is the default, so you do not need to build after each change. The themes come from `tools/custom-themes` and the installed `@highlightjs/cdn-assets` package. The page always uses the language in the Language list, and does not detect the language. It keeps your code, language, theme, and grammar in the browser's local storage.
 
-To test your own themes, put the `.css` files in `tools/custom-themes`. The theme `monokai-apex` in that folder is a copy of the [highlightjs-apex](https://github.com/highlightjs/highlightjs-apex) theme.
+To test your own themes, put the `.css` files in `tools/custom-themes`. The themes `apex-monokai` and `apex-light` in that folder are copies of the [highlightjs-apex](https://github.com/highlightjs/highlightjs-apex) themes.
 
 The demo page is at <http://localhost:8080/demo/>. It loads `dist/visualforce.min.js`.
 
